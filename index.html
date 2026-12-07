@@ -36,6 +36,14 @@ h1{margin:0 12px 0 0;font-size:26px;font-weight:700;white-space:nowrap}
 .tab.act{background:var(--card);border-color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
 .tab.add{border-style:dashed;background:transparent;color:var(--mut)}
 .tab.drop{outline:3px dashed var(--acc);outline-offset:-3px}
+.tab.arch{margin-left:auto;color:var(--mut)}
+.card.ar{opacity:.75}
+#menu{position:fixed;z-index:50;min-width:230px;max-width:92vw;max-height:80vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.25);padding:6px}
+#menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;background:transparent;border-radius:8px;cursor:pointer;text-align:left;font-size:15px;color:var(--ink)}
+#menu button:hover,#menu button:focus-visible{background:var(--soft);outline:none}
+#menu button.warn{color:#d93a00}
+#menu .sep{height:1px;background:var(--line);margin:6px 4px}
+#menu .lbl{font-size:12px;color:var(--mut);padding:6px 12px 2px}
 main{padding:18px max(4vw,14px) 60px}
 .bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;min-height:44px}
 .bar h2{margin:0;font-size:22px}
@@ -105,7 +113,7 @@ dialog a{color:var(--acc);font-weight:600}
     <button class="btn pri" type="button" id="go">Öffnen</button>
     <div class="err" id="err" role="alert"></div>
     <noscript><div class="err">JavaScript ist in diesem Browser für diese Seite ausgeschaltet. Bitte erlauben (Schloss-Symbol links neben der Adresse → Website-Einstellungen → JavaScript → Zulassen).</div></noscript>
-    <div class="ds" id="ver" style="text-align:right">Version 7 · startet …</div>
+    <div class="ds" id="ver" style="text-align:right">Version 8 · startet …</div>
   </form>
 </div>
 <script>
@@ -126,8 +134,9 @@ window.addEventListener('unhandledrejection', function (e) { var el = document.g
 </header>
 <main id="main">
   <div class="bar"><h2 id="ttl"></h2><span id="cnt" class="ds"></span><span style="flex:1"></span><button class="btn" id="folderbtn" type="button" hidden>Ordner bearbeiten</button></div>
-  <div class="hint" id="edithint" hidden>Bearbeiten ist an. Karten mit der Maus ziehen: auf eine andere Karte = Reihenfolge ändern, auf einen Ordner oben = dorthin verschieben, auf „Favoriten“ = Stern setzen. Auf eine Karte klicken (oder den Stift) = Name, Link und Ordner ändern, das geht auch am Handy. Alles wird sofort gespeichert. Zum Beenden oben auf „Fertig“.</div>
+  <div class="hint" id="edithint" hidden>Bearbeiten ist an. Tipp: Rechtsklick (am Handy lange drücken) auf eine Karte öffnet ein Menü mit Archiv, Verschieben, Favorit und Löschen. Karten mit der Maus ziehen: auf eine andere Karte = Reihenfolge ändern, auf einen Ordner oben = dorthin verschieben, auf „Favoriten“ = Stern setzen, auf „Archiv“ = ins Archiv. Auf eine Karte klicken (oder den Stift) = Name, Link und Ordner ändern, das geht auch am Handy. Alles wird sofort gespeichert. Zum Beenden oben auf „Fertig“.</div>
   <div id="grid" class="grid"></div>
+  <div id="menu" role="menu" hidden></div>
   <div class="foot"><span id="stand"></span><span id="status"></span><button id="keybtn" type="button">GitHub-Schlüssel</button><button id="out" type="button">Abmelden</button></div>
 </main>
 
@@ -139,6 +148,7 @@ window.addEventListener('unhandledrejection', function (e) { var el = document.g
     <div class="fld"><label for="idesc">Kurze Beschreibung</label><input id="idesc"></div>
     <div class="fld"><label for="ifolder">Ordner</label><select id="ifolder"></select></div>
     <label class="chk"><input id="ifav" type="checkbox"> Favorit (Stern)</label>
+    <label class="chk"><input id="iarch" type="checkbox"> Im Archiv (wird nur unter „Archiv“ angezeigt)</label>
     <div class="row"><button class="btn warn left" id="idel" type="button">Löschen</button><button class="btn" id="icancel" type="button">Abbrechen</button><button class="btn pri" id="isave" type="submit">Speichern</button></div>
   </form>
 </dialog>
@@ -182,7 +192,7 @@ window.addEventListener('unhandledrejection', function (e) { var el = document.g
 {
 const OWNER = 'bermaro', REPO = 'bermaro.github.io', FILE = 'data.json';
 const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`;
-const FAV = '__fav', ALL = '__all', NONE = '__none';
+const FAV = '__fav', ALL = '__all', NONE = '__none', ARCH = '__arch';
 let D = { folders: [], items: [] }, sel = FAV, editing = false, KEY = null, ENC = null, SHA = null;
 try { sel = localStorage.getItem('hub.sel') || FAV; } catch (e) {}
 const $ = (id) => document.getElementById(id);
@@ -198,6 +208,7 @@ const stand = () => new Date().toLocaleDateString('de-DE', { day: '2-digit', mon
 const SVG = (d, f, s) => `<svg width="${s || 20}" height="${s || 20}" viewBox="0 0 24 24" fill="${f ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 const STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
 const PEN = 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4';
+const BOX = 'M3 4h18v4H3zM5 8v12h14V8M10 12h4';
 const GRIP = 'M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01';
 const mitZeit = (p, ms, txt) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(txt)), ms))]);
 const maxOrder = (list) => Math.max(0, ...list.map((i) => i.order ?? 0)) + 10;
@@ -292,17 +303,18 @@ const fname = (id) => (D.folders.find((f) => f.id === id) || {}).name || '';
 let shown = [];
 function render() {
   D.folders.sort(sortO);
-  const orphan = D.items.some((i) => !inF(i));
-  const tabs = [{ id: FAV, name: 'Favoriten', n: D.items.filter((i) => i.fav).length }]
-    .concat(D.folders.map((f) => ({ id: f.id, name: f.name, n: D.items.filter((i) => i.folder === f.id).length })))
-    .concat(orphan ? [{ id: NONE, name: 'Ohne Ordner', n: D.items.filter((i) => !inF(i)).length }] : [])
-    .concat([{ id: ALL, name: 'Alle', n: D.items.length }]);
+  const act = D.items.filter((i) => !i.arch), arc = D.items.filter((i) => i.arch);
+  const orphan = act.some((i) => !inF(i));
+  const tabs = [{ id: FAV, name: 'Favoriten', n: act.filter((i) => i.fav).length }]
+    .concat(D.folders.map((f) => ({ id: f.id, name: f.name, n: act.filter((i) => i.folder === f.id).length })))
+    .concat(orphan ? [{ id: NONE, name: 'Ohne Ordner', n: act.filter((i) => !inF(i)).length }] : [])
+    .concat([{ id: ALL, name: 'Alle', n: act.length }])
+    .concat([{ id: ARCH, name: 'Archiv', n: arc.length }]);
   if (!tabs.some((t) => t.id === sel)) sel = FAV;
-  $('tabs').innerHTML = tabs.map((t) => `<button class="tab${t.id === sel ? ' act' : ''}" data-t="${esc(t.id)}" aria-pressed="${t.id === sel}" type="button">${t.id === FAV ? SVG(STAR, true, 16) : ''}${esc(t.name)} <span class="n">${t.n}</span></button>`).join('')
-    + (editing ? '<button class="tab add" id="addfolder" type="button">+ Ordner</button>' : '');
+  $('tabs').innerHTML = tabs.map((t) => `${t.id === ARCH && editing ? '<button class="tab add" id="addfolder" type="button">+ Ordner</button>' : ''}<button class="tab${t.id === sel ? ' act' : ''}${t.id === ARCH ? ' arch' : ''}" data-t="${esc(t.id)}" aria-pressed="${t.id === sel}" type="button">${t.id === FAV ? SVG(STAR, true, 16) : t.id === ARCH ? SVG(BOX, false, 16) : ''}${esc(t.name)} <span class="n">${t.n}</span></button>`).join('');
   const q = $('q').value.trim().toLowerCase();
-  shown = q ? D.items.filter((i) => (i.name + ' ' + (i.desc || '') + ' ' + fname(i.folder)).toLowerCase().includes(q))
-    : D.items.filter((i) => sel === FAV ? i.fav : sel === ALL ? true : sel === NONE ? !inF(i) : i.folder === sel);
+  shown = q ? D.items.filter((i) => (i.name + ' ' + (i.desc || '') + ' ' + fname(i.folder) + (i.arch ? ' archiv' : '')).toLowerCase().includes(q))
+    : sel === ARCH ? arc : act.filter((i) => sel === FAV ? i.fav : sel === ALL ? true : sel === NONE ? !inF(i) : i.folder === sel);
   shown = shown.slice().sort(sortO);
   $('ttl').textContent = q ? 'Suche' : (tabs.find((t) => t.id === sel) || {}).name;
   $('cnt').textContent = shown.length + (shown.length === 1 ? ' Projekt' : ' Projekte');
@@ -311,14 +323,14 @@ function render() {
   $('edithint').hidden = !editing;
   $('grid').innerHTML = shown.map((i) => {
     const u = safe(i.url);
-    return `<div class="card${u ? '' : ' nolink'}" data-id="${esc(i.id)}" draggable="${editing}">
+    return `<div class="card${u ? '' : ' nolink'}${i.arch ? ' ar' : ''}" data-id="${esc(i.id)}" draggable="true">
       <span class="grip">${SVG(GRIP)}</span>
       <div class="ini${i.fav ? ' f' : ''}">${esc(ini(i.name))}</div>
-      <div><div class="nm">${esc(i.name)}</div><div class="ds">${esc(i.desc || (u ? host(u) : 'Link fehlt noch'))}${q && fname(i.folder) ? ' · ' + esc(fname(i.folder)) : ''}</div></div>
+      <div><div class="nm">${esc(i.name)}</div><div class="ds">${esc(i.desc || (u ? host(u) : 'Link fehlt noch'))}${(q || sel === ARCH) && fname(i.folder) ? ' · ' + esc(fname(i.folder)) : ''}${q && i.arch ? ' · Archiv' : ''}</div></div>
       ${u && !editing ? `<a class="cover" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(i.name)} öffnen"></a>` : ''}
       <span class="acts"><button class="star${i.fav ? ' f' : ''}" data-star="${esc(i.id)}" type="button" aria-label="${i.fav ? 'Favorit entfernen' : 'Als Favorit markieren'}" title="${i.fav ? 'Favorit entfernen' : 'Als Favorit markieren'}">${SVG(STAR, i.fav)}</button><button class="edit" data-edit="${esc(i.id)}" type="button" aria-label="Bearbeiten" title="Bearbeiten">${SVG(PEN)}</button></span>
     </div>`;
-  }).join('') || `<p class="empty">${q ? 'Nichts gefunden.' : sel === FAV ? 'Noch keine Favoriten. Klick bei einem Projekt auf den Stern.' : 'Hier ist noch nichts. Mit „+ Neu“ etwas anlegen.'}</p>`;
+  }).join('') || `<p class="empty">${q ? 'Nichts gefunden.' : sel === FAV ? 'Noch keine Favoriten. Klick bei einem Projekt auf den Stern.' : sel === ARCH ? 'Das Archiv ist leer. Eine Karte hierher auf „Archiv“ ziehen oder Rechtsklick → „Ins Archiv“.' : 'Hier ist noch nichts. Mit „+ Neu“ etwas anlegen.'}</p>`;
   $('stand').textContent = D.stand ? 'Stand: ' + D.stand : '';
   $('keybtn').textContent = D.gh ? 'GitHub-Schlüssel ändern' : 'GitHub-Schlüssel einrichten';
 }
@@ -355,11 +367,11 @@ $('out').onclick = () => { try { localStorage.removeItem('hub.key'); } catch (e)
 /* ---------- Drag and Drop ---------- */
 let dragId = null;
 const clearMarks = () => document.querySelectorAll('.dragging,.over,.drop').forEach((x) => x.classList.remove('dragging', 'over', 'drop'));
-$('grid').addEventListener('dragstart', (e) => { const c = e.target.closest('.card'); if (!c || !editing) return; dragId = c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); });
+$('grid').addEventListener('dragstart', (e) => { hideMenu(); const c = e.target.closest('.card'); if (!c) return; dragId = c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); });
 $('grid').addEventListener('dragend', () => { dragId = null; clearMarks(); });
-$('grid').addEventListener('dragover', (e) => { if (!dragId) return; const c = e.target.closest('.card'); if (!c) return; e.preventDefault(); document.querySelectorAll('.card.over').forEach((x) => x !== c && x.classList.remove('over')); c.classList.add('over'); });
+$('grid').addEventListener('dragover', (e) => { if (!dragId || !editing) return; const c = e.target.closest('.card'); if (!c) return; e.preventDefault(); document.querySelectorAll('.card.over').forEach((x) => x !== c && x.classList.remove('over')); c.classList.add('over'); });
 $('grid').addEventListener('drop', (e) => {
-  if (!dragId) return; e.preventDefault();
+  if (!dragId || !editing) return; e.preventDefault();
   const c = e.target.closest('.card'); const id = dragId; dragId = null; clearMarks();
   if (!c || c.dataset.id === id) return;
   const used = shown.map((i) => i.order ?? 0).sort((a, b) => a - b);
@@ -374,10 +386,61 @@ $('tabs').addEventListener('drop', (e) => {
   if (!dragId) return; const t = e.target.closest('.tab'); const id = dragId; dragId = null; clearMarks();
   if (!t || !t.dataset.t) return; e.preventDefault();
   const it = D.items.find((i) => i.id === id);
-  if (t.dataset.t === FAV) it.fav = true;
-  else if (t.dataset.t !== ALL && t.dataset.t !== NONE && t.dataset.t !== it.folder) { it.order = maxOrder(D.items.filter((i) => i.folder === t.dataset.t)); it.folder = t.dataset.t; }
+  if (t.dataset.t === FAV) { it.fav = true; it.arch = false; }
+  else if (t.dataset.t === ARCH) { if (it.arch) return; it.arch = true; it.fav = false; }
+  else if (t.dataset.t !== ALL && t.dataset.t !== NONE) moveTo(it, t.dataset.t);
   changed();
 });
+
+function moveTo(it, fid) {
+  if (it.folder !== fid) { it.order = maxOrder(D.items.filter((i) => i.folder === fid)); it.folder = fid; }
+  it.arch = false;
+}
+
+/* ---------- Rechtsklick-Menü ---------- */
+let menuItem = null;
+function hideMenu() { $('menu').hidden = true; menuItem = null; }
+function showMenu(it, x, y) {
+  menuItem = it;
+  const u = safe(it.url);
+  const others = D.folders.filter((f) => it.arch || f.id !== it.folder);
+  $('menu').innerHTML = (u ? '<button data-m="open" role="menuitem">↗ Öffnen</button>' : '')
+    + `<button data-m="fav" role="menuitem">${it.fav ? '☆ Stern entfernen' : '★ Als Favorit markieren'}</button>`
+    + (it.arch ? '<button data-m="unarch" role="menuitem">↩ Aus dem Archiv zurückholen</button>' : '<button data-m="arch" role="menuitem">🗄 Ins Archiv</button>')
+    + '<button data-m="edit" role="menuitem">✎ Bearbeiten</button>'
+    + '<div class="sep"></div><div class="lbl">Verschieben nach</div>'
+    + others.map((f) => `<button data-m="mv" data-f="${esc(f.id)}" role="menuitem">→ ${esc(f.name)}</button>`).join('')
+    + '<div class="sep"></div><button data-m="del" class="warn" role="menuitem">✕ Löschen …</button>';
+  const m = $('menu'); m.hidden = false;
+  const w = m.offsetWidth, h = m.offsetHeight;
+  m.style.left = Math.max(6, Math.min(x, innerWidth - w - 6)) + 'px';
+  m.style.top = Math.max(6, Math.min(y, innerHeight - h - 6)) + 'px';
+  const first = m.querySelector('button'); if (first) first.focus();
+}
+$('grid').addEventListener('contextmenu', (e) => {
+  const c = e.target.closest('.card'); if (!c) return;
+  e.preventDefault();
+  showMenu(D.items.find((i) => i.id === c.dataset.id), e.clientX, e.clientY);
+});
+$('menu').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || !menuItem) return;
+  const it = menuItem; hideMenu();
+  switch (b.dataset.m) {
+    case 'open': window.open(safe(it.url), '_blank', 'noopener'); return;
+    case 'fav': it.fav = !it.fav; if (it.fav) it.arch = false; break;
+    case 'arch': it.arch = true; it.fav = false; break;
+    case 'unarch': it.arch = false; break;
+    case 'mv': moveTo(it, b.dataset.f); break;
+    case 'edit': openItem(it); return;
+    case 'del': openItem(it); $('idel').click(); return;
+    default: return;
+  }
+  changed();
+});
+document.addEventListener('click', (e) => { if (!$('menu').hidden && !e.target.closest('#menu')) hideMenu(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') hideMenu(); });
+window.addEventListener('scroll', hideMenu, true);
+window.addEventListener('resize', hideMenu);
 
 /* ---------- Projekt-Dialog ---------- */
 let curItem = null;
@@ -388,6 +451,7 @@ function openItem(it) {
   $('iname').value = it ? it.name : ''; $('iurl').value = it ? (it.url || '') : ''; $('idesc').value = it ? (it.desc || '') : '';
   $('ifolder').value = it ? (inF(it) ? it.folder : '') : (D.folders.some((f) => f.id === sel) ? sel : (D.folders[0] || {}).id || '');
   $('ifav').checked = it ? !!it.fav : sel === FAV;
+  $('iarch').checked = it ? !!it.arch : false;
   $('idel').hidden = !it; $('idel').textContent = 'Löschen'; $('idel').dataset.sure = '';
   $('idlg').showModal(); $('iname').focus();
 }
@@ -395,7 +459,8 @@ $('iform').addEventListener('submit', (e) => {
   e.preventDefault();
   let url = $('iurl').value.trim();
   if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
-  const v = { name: $('iname').value.trim(), url, desc: $('idesc').value.trim(), folder: $('ifolder').value, fav: $('ifav').checked };
+  const v = { name: $('iname').value.trim(), url, desc: $('idesc').value.trim(), folder: $('ifolder').value, fav: $('ifav').checked, arch: $('iarch').checked };
+  if (v.arch) v.fav = false;
   if (!v.name) return;
   if (curItem) { if (curItem.folder !== v.folder) curItem.order = maxOrder(D.items.filter((i) => i.folder === v.folder)); Object.assign(curItem, v); }
   else D.items.push(Object.assign({ id: uid('i'), order: maxOrder(D.items.filter((i) => i.folder === v.folder)), added: today() }, v));
@@ -492,7 +557,7 @@ async function anmelden(ev) {
 $('go').addEventListener('click', anmelden);
 $('lf').addEventListener('submit', anmelden);
 $('pw').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') anmelden(ev); });
-$('ver').textContent = 'Version 7 · bereit';
+$('ver').textContent = 'Version 8 · bereit';
 
 (async () => {
   let saved = null;
