@@ -121,7 +121,7 @@ dialog a{color:var(--acc);font-weight:600}
     <button class="btn pri" type="button" id="go">Öffnen</button>
     <div class="err" id="err" role="alert"></div>
     <noscript><div class="err">JavaScript ist in diesem Browser für diese Seite ausgeschaltet. Bitte erlauben (Schloss-Symbol links neben der Adresse → Website-Einstellungen → JavaScript → Zulassen).</div></noscript>
-    <div class="ds" id="ver" style="text-align:right">Version 12 · startet …</div>
+    <div class="ds" id="ver" style="text-align:right">Version 13 · startet …</div>
   </form>
 </div>
 <script>
@@ -352,7 +352,7 @@ function render() {
     .concat([{ id: ALL, name: 'Alle', n: act.length }])
     .concat([{ id: ARCH, name: 'Archiv', n: arc.length }]);
   if (!tabs.some((t) => t.id === sel)) sel = FAV;
-  $('tabs').innerHTML = tabs.map((t) => `${t.id === ARCH && editing ? '<button class="tab add" id="addfolder" type="button">+ Ordner</button>' : ''}<button class="tab${t.id === sel ? ' act' : ''}${t.id === ARCH ? ' arch' : ''}" data-t="${esc(t.id)}" aria-pressed="${t.id === sel}" type="button">${t.id === FAV ? SVG(STAR, true, 16) : t.id === ARCH ? SVG(BOX, false, 16) : ''}${esc(t.name)} <span class="n">${t.n}</span></button>`).join('');
+  $('tabs').innerHTML = tabs.map((t) => `${t.id === ARCH ? '<button class="tab add" id="addfolder" type="button" title="Eigenen Ordner oder eigene Tab-Gruppe anlegen">+ Neuer Ordner</button>' : ''}<button class="tab${t.id === sel ? ' act' : ''}${t.id === ARCH ? ' arch' : ''}" data-t="${esc(t.id)}" aria-pressed="${t.id === sel}" type="button">${t.id === FAV ? SVG(STAR, true, 16) : t.id === ARCH ? SVG(BOX, false, 16) : ''}${esc(t.name)} <span class="n">${t.n}</span></button>`).join('');
   const q = $('q').value.trim().toLowerCase();
   shown = q ? D.items.filter((i) => (i.name + ' ' + (i.desc || '') + ' ' + fname(i.folder) + (i.arch ? ' archiv' : '')).toLowerCase().includes(q))
     : sel === ARCH ? arc : act.filter((i) => sel === FAV ? i.fav : sel === ALL ? true : sel === NONE ? !inF(i) : inFolder(i, sel));
@@ -384,7 +384,7 @@ function render() {
       ${u && !editing ? `<a class="cover" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(i.name)} öffnen"></a>` : ''}
       <span class="acts"><button class="star${i.fav ? ' f' : ''}" data-star="${esc(i.id)}" type="button" aria-label="${i.fav ? 'Favorit entfernen' : 'Als Favorit markieren'}" title="${i.fav ? 'Favorit entfernen' : 'Als Favorit markieren'}">${SVG(STAR, i.fav)}</button><button class="edit" data-edit="${esc(i.id)}" type="button" aria-label="Bearbeiten" title="Bearbeiten">${SVG(PEN)}</button></span>
     </div>`;
-  }).join('') || `<p class="empty">${q ? 'Nichts gefunden.' : sel === FAV ? 'Noch keine Favoriten. Klick bei einem Projekt auf den Stern.' : sel === ARCH ? 'Das Archiv ist leer. Eine Karte hierher auf „Archiv“ ziehen oder Rechtsklick → „Ins Archiv“.' : 'Hier ist noch nichts. Mit „+ Neu“ etwas anlegen.'}</p>`;
+  }).join('') || `<p class="empty">${q ? 'Nichts gefunden.' : sel === FAV ? 'Noch keine Favoriten. Klick bei einem Projekt auf den Stern.' : sel === ARCH ? 'Das Archiv ist leer. Eine Karte hierher auf „Archiv“ ziehen oder Rechtsklick → „Ins Archiv“.' : 'Dieser Ordner ist noch leer. So kommen Seiten hinein: in einem anderen Ordner mit der <b>rechten Maustaste</b> auf eine Karte klicken → „Zusätzlich auch zeigen in“ → <b>' + esc((tabs.find((t) => t.id === sel) || {}).name) + '</b> anhaken. Die Karte bleibt dabei auch in ihrem alten Ordner. Oder eine Karte mit der Maus hierher auf den Ordner oben ziehen (verschiebt sie).'}</p>`;
   $('stand').textContent = D.stand ? 'Stand: ' + D.stand : '';
   $('keybtn').textContent = D.gh ? 'GitHub-Schlüssel ändern' : 'GitHub-Schlüssel einrichten';
 }
@@ -647,7 +647,7 @@ async function anmelden(ev) {
 $('go').addEventListener('click', anmelden);
 $('lf').addEventListener('submit', anmelden);
 $('pw').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') anmelden(ev); });
-$('ver').textContent = 'Version 12 · bereit';
+$('ver').textContent = 'Version 13 · bereit';
 
 (async () => {
   let saved = null;
