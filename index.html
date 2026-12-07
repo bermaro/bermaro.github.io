@@ -28,6 +28,13 @@ h1{margin:0 12px 0 0;font-size:26px;font-weight:700;white-space:nowrap}
 .btn:focus-visible,.tab:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 0;scrollbar-width:none;border-bottom:1px solid var(--line)}
 .tabs::-webkit-scrollbar{display:none}
+@media(min-width:700px){.tabs{flex-wrap:wrap;overflow:visible;row-gap:6px}}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:22px;width:min(680px,94vw);max-height:88vh}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog h2{margin:0 0 6px;font-size:22px}
+dialog p{margin:0 0 12px;color:var(--mut);font-size:14px}
+#ptext{width:100%;height:min(46vh,380px);border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:12px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 .tab{flex:none;height:44px;padding:0 16px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--soft);cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:500}
 .tab .n{font-size:13px;color:var(--mut)}
 .tab.act{background:var(--card);border-color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
@@ -67,7 +74,7 @@ a.card:hover{border-color:var(--ink);transform:translateY(-1px)}
     <button class="btn pri" type="button" id="go" style="justify-content:center">Öffnen</button>
     <div class="err" id="err" role="alert"></div>
     <noscript><div class="err">JavaScript ist in diesem Browser für diese Seite ausgeschaltet. Bitte erlauben (Schloss-Symbol links neben der Adresse → Website-Einstellungen → JavaScript → Zulassen).</div></noscript>
-    <div class="ds" id="ver" style="text-align:right">Version 5 · startet …</div>
+    <div class="ds" id="ver" style="text-align:right">Version 6 · startet …</div>
   </form>
 </div>
 <script>
@@ -80,6 +87,7 @@ window.addEventListener('unhandledrejection', function (e) { var el = document.g
   <div class="top">
     <h1>Meine Projekte</h1>
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Suchen in allen Ordnern …" aria-label="Suchen"></label>
+    <button class="btn" id="promptbtn" type="button">Prompt</button>
     <a class="btn" id="editlink" target="_blank" rel="noopener" href="https://claude.ai/artifact/VWhZfGZPUpNQWPMsgSDFPb">Bearbeiten</a>
   </div>
   <nav class="tabs" id="tabs" aria-label="Ordner"></nav>
@@ -89,6 +97,12 @@ window.addEventListener('unhandledrejection', function (e) { var el = document.g
   <div id="grid" class="grid"></div>
   <div class="foot"><span id="stand"></span><button id="out">Abmelden</button></div>
 </main>
+<dialog id="pdlg" aria-labelledby="ptitle">
+  <h2 id="ptitle">Prompt zum Eintragen</h2>
+  <p>In einem anderen Claude-Projekt einfügen. Dann trägt sich das Projekt selbst in diese Startseite ein.</p>
+  <textarea id="ptext" readonly></textarea>
+  <div class="row"><span id="pmsg" class="ds" style="margin-right:auto;align-self:center"></span><button class="btn" id="pclose" type="button">Schließen</button><button class="btn pri" id="pcopy" type="button">Kopieren</button></div>
+</dialog>
 </div>
 
 <script>
@@ -152,7 +166,8 @@ function render() {
   $('stand').textContent = D.stand ? 'Stand: ' + D.stand : '';
 }
 function show(data) {
-  D = { folders: (data.folders || []).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0)), items: data.items || [], stand: data.stand };
+  D = { folders: (data.folders || []).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0)), items: data.items || [], stand: data.stand, prompt: data.prompt || '' };
+  $('promptbtn').hidden = !D.prompt;
   $('lock').hidden = true; $('app').hidden = false; render();
 }
 
@@ -163,6 +178,13 @@ $('tabs').addEventListener('click', (e) => {
   render();
 });
 $('q').addEventListener('input', render);
+$('promptbtn').onclick = () => { $('ptext').value = D.prompt; $('pmsg').textContent = ''; $('pdlg').showModal(); };
+$('pclose').onclick = () => $('pdlg').close();
+$('pcopy').onclick = async () => {
+  try { await navigator.clipboard.writeText(D.prompt); }
+  catch (e) { $('ptext').select(); document.execCommand('copy'); }
+  $('pmsg').textContent = 'Kopiert. Jetzt im anderen Projekt einfügen.';
+};
 $('out').onclick = () => { try { localStorage.removeItem('hub.key'); } catch (e) {} location.reload(); };
 
 async function anmelden(ev) {
@@ -194,7 +216,7 @@ async function anmelden(ev) {
 $('go').addEventListener('click', anmelden);
 $('lf').addEventListener('submit', anmelden);
 $('pw').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') anmelden(ev); });
-$('ver').textContent = 'Version 5 · bereit';
+$('ver').textContent = 'Version 6 · bereit';
 
 (async () => {
   let saved = null;
