@@ -63,11 +63,16 @@ a.card:hover{border-color:var(--ink);transform:translateY(-1px)}
     <label for="pw">Passwort</label>
     <input id="pw" type="password" autocomplete="current-password" required>
     <label class="chk"><input id="keep" type="checkbox" checked> Auf diesem Gerät angemeldet bleiben</label>
-    <button class="btn pri" type="submit" id="go" style="justify-content:center">Öffnen</button>
+    <button class="btn pri" type="button" id="go" style="justify-content:center">Öffnen</button>
     <div class="err" id="err" role="alert"></div>
-    <div class="ds" id="ver" style="text-align:right">Version 3</div>
+    <noscript><div class="err">JavaScript ist in diesem Browser für diese Seite ausgeschaltet. Bitte erlauben (Schloss-Symbol links neben der Adresse → Website-Einstellungen → JavaScript → Zulassen).</div></noscript>
+    <div class="ds" id="ver" style="text-align:right">Version 4 · startet …</div>
   </form>
 </div>
+<script>
+window.addEventListener('error', function (e) { var el = document.getElementById('err'); if (el) el.textContent = 'Fehler: ' + (e.message || e) + (e.lineno ? ' (Zeile ' + e.lineno + ')' : ''); });
+window.addEventListener('unhandledrejection', function (e) { var el = document.getElementById('err'); if (el) el.textContent = 'Fehler: ' + ((e.reason && e.reason.message) || e.reason); });
+</script>
 
 <div id="app" hidden>
 <header>
@@ -159,8 +164,9 @@ $('tabs').addEventListener('click', (e) => {
 $('q').addEventListener('input', render);
 $('out').onclick = () => { try { localStorage.removeItem('hub.key'); } catch (e) {} location.reload(); };
 
-$('lf').addEventListener('submit', async (ev) => {
-  ev.preventDefault();
+async function anmelden(ev) {
+  if (ev) ev.preventDefault();
+  if ($('go').disabled) return;
   $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Prüfe …';
   let schritt = 'laden';
   try {
@@ -183,7 +189,11 @@ $('lf').addEventListener('submit', async (ev) => {
     $('err').textContent = (err && err.name === 'OperationError') ? 'Passwort stimmt nicht.' : (msg || 'Unbekannter Fehler');
   }
   $('go').disabled = false; $('go').textContent = 'Öffnen';
-});
+}
+$('go').addEventListener('click', anmelden);
+$('lf').addEventListener('submit', anmelden);
+$('pw').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') anmelden(ev); });
+$('ver').textContent = 'Version 4 · bereit';
 
 (async () => {
   let saved = null;
