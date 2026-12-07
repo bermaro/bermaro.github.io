@@ -121,7 +121,7 @@ dialog a{color:var(--acc);font-weight:600}
     <button class="btn pri" type="button" id="go">Öffnen</button>
     <div class="err" id="err" role="alert"></div>
     <noscript><div class="err">JavaScript ist in diesem Browser für diese Seite ausgeschaltet. Bitte erlauben (Schloss-Symbol links neben der Adresse → Website-Einstellungen → JavaScript → Zulassen).</div></noscript>
-    <div class="ds" id="ver" style="text-align:right">Version 10 · startet …</div>
+    <div class="ds" id="ver" style="text-align:right">Version 11 · startet …</div>
   </form>
 </div>
 <script>
@@ -141,7 +141,7 @@ window.addEventListener('unhandledrejection', function (e) { var el = document.g
   <nav class="tabs" id="tabs" aria-label="Ordner"></nav>
 </header>
 <main id="main">
-  <div class="bar"><h2 id="ttl"></h2><span id="cnt" class="ds"></span><span style="flex:1"></span><button class="btn pri" id="openall" type="button" hidden>Alle öffnen</button><button class="btn" id="folderbtn" type="button" hidden>Ordner bearbeiten</button></div>
+  <div class="bar"><h2 id="ttl"></h2><span id="cnt" class="ds"></span><span style="flex:1"></span><button class="btn pri" id="openall" type="button" hidden>Alle öffnen</button><a class="btn" id="openwin" href="oeffnen.html" target="_blank" hidden>⧉ In neuem Fenster</a><button class="btn" id="folderbtn" type="button" hidden>Ordner bearbeiten</button></div>
   <div class="types" id="types" aria-label="Nach Typ filtern"></div>
   <div class="hint" id="pophint" hidden></div>
   <div class="hint" id="edithint" hidden>Bearbeiten ist an. Tipp: Rechtsklick (am Handy lange drücken) auf eine Karte öffnet ein Menü mit Archiv, Verschieben, „Zusätzlich auch zeigen in“ (ein Projekt in mehreren Ordnern), Favorit und Löschen. Karten mit der Maus ziehen: auf eine andere Karte = Reihenfolge ändern, auf einen Ordner oben = dorthin verschieben, auf „Favoriten“ = Stern setzen, auf „Archiv“ = ins Archiv. Auf eine Karte klicken (oder den Stift) = Name, Link und Ordner ändern, das geht auch am Handy. Alles wird sofort gespeichert. Zum Beenden oben auf „Fertig“.</div>
@@ -367,6 +367,9 @@ function render() {
   $('openall').hidden = editing || links.length < 2;
   $('openall').textContent = 'Alle ' + links.length + ' öffnen';
   $('openall').title = 'Öffnet alle ' + links.length + ' Links dieser Ansicht in neuen Tabs';
+  $('openwin').hidden = editing || links.length < 2;
+  $('openwin').href = 'oeffnen.html#' + encodeURIComponent(JSON.stringify(links.map((i) => safe(i.url))));
+  $('openwin').title = 'Mit gedrückter Umschalt-Taste (Shift ⇧) klicken: alle ' + links.length + ' Links gehen in einem eigenen, neuen Browserfenster auf';
   $('main').classList.toggle('editing', editing);
   $('edithint').hidden = !editing;
   $('grid').innerHTML = shown.map((i) => {
@@ -426,6 +429,13 @@ $('openall').onclick = () => {
     h.hidden = false;
   } else h.hidden = true;
 };
+$('openwin').addEventListener('click', (e) => {
+  if (e.shiftKey) return;
+  e.preventDefault();
+  const h = $('pophint');
+  h.innerHTML = '<b>Für ein neues Fenster: die Umschalt-Taste (Shift ⇧, die Taste für Großbuchstaben) gedrückt halten und dabei auf „In neuem Fenster“ klicken.</b> Chrome erlaubt einer Webseite ein neues Fenster nur so. Tipp: Du kannst den Knopf auch mit der Maus in die Lesezeichenleiste ziehen, dann hast du diese Tab-Gruppe immer griffbereit (auch dort mit Shift klicken).';
+  h.hidden = false;
+});
 $('folderbtn').onclick = () => openFolder(D.folders.find((f) => f.id === sel));
 $('keybtn').onclick = () => openKey();
 $('out').onclick = () => { try { localStorage.removeItem('hub.key'); } catch (e) {} location.reload(); };
@@ -634,7 +644,7 @@ async function anmelden(ev) {
 $('go').addEventListener('click', anmelden);
 $('lf').addEventListener('submit', anmelden);
 $('pw').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') anmelden(ev); });
-$('ver').textContent = 'Version 10 · bereit';
+$('ver').textContent = 'Version 11 · bereit';
 
 (async () => {
   let saved = null;

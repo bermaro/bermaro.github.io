@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tabs öffnen …</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--card:light-dark(#fff,#1d1f22);--ink:light-dark(#111214,#eceef1);--mut:light-dark(#5c6068,#9aa0a9);--line:light-dark(#d3d5da,#2c2f34);--acc:#ff4f00}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;padding:20px;box-sizing:border-box}
+.box{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;width:min(560px,100%)}
+h1{margin:0 0 8px;font-size:22px}
+p{margin:0 0 12px;color:var(--mut);font-size:15px}
+button{height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:inherit;font-weight:600;cursor:pointer}
+ol{font-size:14px;padding-left:20px;margin:12px 0 0;max-height:40vh;overflow:auto}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="box">
+  <h1 id="t">Öffne Tabs …</h1>
+  <p id="m">Einen Moment.</p>
+  <button id="b" type="button" hidden>Alle Tabs jetzt öffnen</button>
+  <ol id="l"></ol>
+</div>
+<script>
+(function () {
+  var urls = [];
+  try { urls = JSON.parse(decodeURIComponent(location.hash.slice(1)) || '[]'); } catch (e) {}
+  urls = (Array.isArray(urls) ? urls : []).filter(function (u) { return typeof u === 'string' && /^https:\/\//i.test(u); });
+  var l = document.getElementById('l');
+  urls.forEach(function (u) { var li = document.createElement('li'); var a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = u; li.appendChild(a); l.appendChild(li); });
+  if (!urls.length) { document.getElementById('t').textContent = 'Keine Links'; document.getElementById('m').textContent = 'Hier wurden keine Links übergeben.'; return; }
+  var done = {};
+  function alle() {
+    var rest = [];
+    for (var i = 1; i < urls.length; i++) { if (done[i]) continue; var w = window.open(urls[i], '_blank'); if (w) { done[i] = 1; try { w.opener = null; } catch (e) {} } else rest.push(i); }
+    if (rest.length) {
+      document.getElementById('t').textContent = 'Pop-ups sind noch gesperrt';
+      document.getElementById('m').innerHTML = 'Bitte oben rechts in der Adresszeile auf das Symbol mit dem roten Kreuz klicken → „Pop-ups und Weiterleitungen von bermaro.github.io immer zulassen“. Dann hier auf den Knopf klicken.';
+      document.getElementById('b').hidden = false;
+      return false;
+    }
+    location.replace(urls[0]);
+    return true;
+  }
+  document.getElementById('b').onclick = alle;
+  alle();
+})();
+</script>
+</body>
+</html>
