@@ -113,7 +113,7 @@ dialog a{color:var(--acc);font-weight:600}
     <button class="btn pri" type="button" id="go">Öffnen</button>
     <div class="err" id="err" role="alert"></div>
     <noscript><div class="err">JavaScript ist in diesem Browser für diese Seite ausgeschaltet. Bitte erlauben (Schloss-Symbol links neben der Adresse → Website-Einstellungen → JavaScript → Zulassen).</div></noscript>
-    <div class="ds" id="ver" style="text-align:right">Version 8 · startet …</div>
+    <div class="ds" id="ver" style="text-align:right">Version 9 · startet …</div>
   </form>
 </div>
 <script>
@@ -133,7 +133,8 @@ window.addEventListener('unhandledrejection', function (e) { var el = document.g
   <nav class="tabs" id="tabs" aria-label="Ordner"></nav>
 </header>
 <main id="main">
-  <div class="bar"><h2 id="ttl"></h2><span id="cnt" class="ds"></span><span style="flex:1"></span><button class="btn" id="folderbtn" type="button" hidden>Ordner bearbeiten</button></div>
+  <div class="bar"><h2 id="ttl"></h2><span id="cnt" class="ds"></span><span style="flex:1"></span><button class="btn pri" id="openall" type="button" hidden>Alle öffnen</button><button class="btn" id="folderbtn" type="button" hidden>Ordner bearbeiten</button></div>
+  <div class="hint" id="pophint" hidden></div>
   <div class="hint" id="edithint" hidden>Bearbeiten ist an. Tipp: Rechtsklick (am Handy lange drücken) auf eine Karte öffnet ein Menü mit Archiv, Verschieben, „Zusätzlich auch zeigen in“ (ein Projekt in mehreren Ordnern), Favorit und Löschen. Karten mit der Maus ziehen: auf eine andere Karte = Reihenfolge ändern, auf einen Ordner oben = dorthin verschieben, auf „Favoriten“ = Stern setzen, auf „Archiv“ = ins Archiv. Auf eine Karte klicken (oder den Stift) = Name, Link und Ordner ändern, das geht auch am Handy. Alles wird sofort gespeichert. Zum Beenden oben auf „Fertig“.</div>
   <div id="grid" class="grid"></div>
   <div id="menu" role="menu" hidden></div>
@@ -320,6 +321,10 @@ function render() {
   $('ttl').textContent = q ? 'Suche' : (tabs.find((t) => t.id === sel) || {}).name;
   $('cnt').textContent = shown.length + (shown.length === 1 ? ' Projekt' : ' Projekte');
   $('folderbtn').hidden = !(editing && !q && D.folders.some((f) => f.id === sel));
+  const links = shown.filter((i) => safe(i.url));
+  $('openall').hidden = editing || links.length < 2;
+  $('openall').textContent = 'Alle ' + links.length + ' öffnen';
+  $('openall').title = 'Öffnet alle ' + links.length + ' Links dieser Ansicht in neuen Tabs';
   $('main').classList.toggle('editing', editing);
   $('edithint').hidden = !editing;
   $('grid').innerHTML = shown.map((i) => {
@@ -345,6 +350,7 @@ function show(data) {
 
 /* ---------- Klicks ---------- */
 $('tabs').addEventListener('click', (e) => {
+  $('pophint').hidden = true;
   if (e.target.closest('#addfolder')) { openFolder(null); return; }
   const t = e.target.closest('.tab'); if (!t) return;
   sel = t.dataset.t; $('q').value = '';
@@ -361,6 +367,16 @@ $('grid').addEventListener('click', (e) => {
 });
 $('editbtn').onclick = () => { editing = !editing; $('editbtn').classList.toggle('on', editing); $('editbtn').setAttribute('aria-pressed', editing); $('editbtn').textContent = editing ? 'Fertig' : 'Bearbeiten'; render(); };
 $('newbtn').onclick = () => openItem(null);
+$('openall').onclick = () => {
+  const links = shown.filter((i) => safe(i.url));
+  let ok = 0;
+  links.forEach((i) => { const w = window.open(safe(i.url), '_blank'); if (w) { ok++; try { w.opener = null; } catch (e) {} } });
+  const h = $('pophint');
+  if (ok < links.length) {
+    h.innerHTML = `<b>Der Browser hat nur ${ok} von ${links.length} Tabs geöffnet.</b> Einmalig erlauben: oben rechts in der Adresszeile auf das kleine Symbol mit dem roten Kreuz (Pop-up blockiert) klicken → „Pop-ups und Weiterleitungen von bermaro.github.io immer zulassen“ → Fertig. Dann nochmal auf „Alle öffnen“.`;
+    h.hidden = false;
+  } else h.hidden = true;
+};
 $('folderbtn').onclick = () => openFolder(D.folders.find((f) => f.id === sel));
 $('keybtn').onclick = () => openKey();
 $('out').onclick = () => { try { localStorage.removeItem('hub.key'); } catch (e) {} location.reload(); };
@@ -563,7 +579,7 @@ async function anmelden(ev) {
 $('go').addEventListener('click', anmelden);
 $('lf').addEventListener('submit', anmelden);
 $('pw').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') anmelden(ev); });
-$('ver').textContent = 'Version 8 · bereit';
+$('ver').textContent = 'Version 9 · bereit';
 
 (async () => {
   let saved = null;
