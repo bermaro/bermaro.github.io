@@ -134,7 +134,7 @@ window.addEventListener('unhandledrejection', function (e) { var el = document.g
 </header>
 <main id="main">
   <div class="bar"><h2 id="ttl"></h2><span id="cnt" class="ds"></span><span style="flex:1"></span><button class="btn" id="folderbtn" type="button" hidden>Ordner bearbeiten</button></div>
-  <div class="hint" id="edithint" hidden>Bearbeiten ist an. Tipp: Rechtsklick (am Handy lange drücken) auf eine Karte öffnet ein Menü mit Archiv, Verschieben, Favorit und Löschen. Karten mit der Maus ziehen: auf eine andere Karte = Reihenfolge ändern, auf einen Ordner oben = dorthin verschieben, auf „Favoriten“ = Stern setzen, auf „Archiv“ = ins Archiv. Auf eine Karte klicken (oder den Stift) = Name, Link und Ordner ändern, das geht auch am Handy. Alles wird sofort gespeichert. Zum Beenden oben auf „Fertig“.</div>
+  <div class="hint" id="edithint" hidden>Bearbeiten ist an. Tipp: Rechtsklick (am Handy lange drücken) auf eine Karte öffnet ein Menü mit Archiv, Verschieben, „Zusätzlich auch zeigen in“ (ein Projekt in mehreren Ordnern), Favorit und Löschen. Karten mit der Maus ziehen: auf eine andere Karte = Reihenfolge ändern, auf einen Ordner oben = dorthin verschieben, auf „Favoriten“ = Stern setzen, auf „Archiv“ = ins Archiv. Auf eine Karte klicken (oder den Stift) = Name, Link und Ordner ändern, das geht auch am Handy. Alles wird sofort gespeichert. Zum Beenden oben auf „Fertig“.</div>
   <div id="grid" class="grid"></div>
   <div id="menu" role="menu" hidden></div>
   <div class="foot"><span id="stand"></span><span id="status"></span><button id="keybtn" type="button">GitHub-Schlüssel</button><button id="out" type="button">Abmelden</button></div>
@@ -299,6 +299,7 @@ window.addEventListener('beforeunload', (e) => { if (saving || (dirty && D.gh)) 
 /* ---------- Anzeige ---------- */
 const sortO = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 const inF = (i) => D.folders.some((f) => f.id === i.folder);
+const inFolder = (i, fid) => i.folder === fid || (i.also || []).includes(fid);
 const fname = (id) => (D.folders.find((f) => f.id === id) || {}).name || '';
 let shown = [];
 function render() {
@@ -306,7 +307,7 @@ function render() {
   const act = D.items.filter((i) => !i.arch), arc = D.items.filter((i) => i.arch);
   const orphan = act.some((i) => !inF(i));
   const tabs = [{ id: FAV, name: 'Favoriten', n: act.filter((i) => i.fav).length }]
-    .concat(D.folders.map((f) => ({ id: f.id, name: f.name, n: act.filter((i) => i.folder === f.id).length })))
+    .concat(D.folders.map((f) => ({ id: f.id, name: f.name, n: act.filter((i) => inFolder(i, f.id)).length })))
     .concat(orphan ? [{ id: NONE, name: 'Ohne Ordner', n: act.filter((i) => !inF(i)).length }] : [])
     .concat([{ id: ALL, name: 'Alle', n: act.length }])
     .concat([{ id: ARCH, name: 'Archiv', n: arc.length }]);
@@ -314,7 +315,7 @@ function render() {
   $('tabs').innerHTML = tabs.map((t) => `${t.id === ARCH && editing ? '<button class="tab add" id="addfolder" type="button">+ Ordner</button>' : ''}<button class="tab${t.id === sel ? ' act' : ''}${t.id === ARCH ? ' arch' : ''}" data-t="${esc(t.id)}" aria-pressed="${t.id === sel}" type="button">${t.id === FAV ? SVG(STAR, true, 16) : t.id === ARCH ? SVG(BOX, false, 16) : ''}${esc(t.name)} <span class="n">${t.n}</span></button>`).join('');
   const q = $('q').value.trim().toLowerCase();
   shown = q ? D.items.filter((i) => (i.name + ' ' + (i.desc || '') + ' ' + fname(i.folder) + (i.arch ? ' archiv' : '')).toLowerCase().includes(q))
-    : sel === ARCH ? arc : act.filter((i) => sel === FAV ? i.fav : sel === ALL ? true : sel === NONE ? !inF(i) : i.folder === sel);
+    : sel === ARCH ? arc : act.filter((i) => sel === FAV ? i.fav : sel === ALL ? true : sel === NONE ? !inF(i) : inFolder(i, sel));
   shown = shown.slice().sort(sortO);
   $('ttl').textContent = q ? 'Suche' : (tabs.find((t) => t.id === sel) || {}).name;
   $('cnt').textContent = shown.length + (shown.length === 1 ? ' Projekt' : ' Projekte');
@@ -326,7 +327,7 @@ function render() {
     return `<div class="card${u ? '' : ' nolink'}${i.arch ? ' ar' : ''}" data-id="${esc(i.id)}" draggable="true">
       <span class="grip">${SVG(GRIP)}</span>
       <div class="ini${i.fav ? ' f' : ''}">${esc(ini(i.name))}</div>
-      <div><div class="nm">${esc(i.name)}</div><div class="ds">${esc(i.desc || (u ? host(u) : 'Link fehlt noch'))}${(q || sel === ARCH) && fname(i.folder) ? ' · ' + esc(fname(i.folder)) : ''}${q && i.arch ? ' · Archiv' : ''}</div></div>
+      <div><div class="nm">${esc(i.name)}</div><div class="ds">${esc(i.desc || (u ? host(u) : 'Link fehlt noch'))}${(q || sel === ARCH) && fname(i.folder) ? ' · ' + esc(fname(i.folder)) : ''}${!q && sel !== ARCH && i.folder !== sel && fname(i.folder) && (i.also || []).includes(sel) ? ' · auch in ' + esc(fname(i.folder)) : ''}${q && i.arch ? ' · Archiv' : ''}</div></div>
       ${u && !editing ? `<a class="cover" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(i.name)} öffnen"></a>` : ''}
       <span class="acts"><button class="star${i.fav ? ' f' : ''}" data-star="${esc(i.id)}" type="button" aria-label="${i.fav ? 'Favorit entfernen' : 'Als Favorit markieren'}" title="${i.fav ? 'Favorit entfernen' : 'Als Favorit markieren'}">${SVG(STAR, i.fav)}</button><button class="edit" data-edit="${esc(i.id)}" type="button" aria-label="Bearbeiten" title="Bearbeiten">${SVG(PEN)}</button></span>
     </div>`;
@@ -394,6 +395,7 @@ $('tabs').addEventListener('drop', (e) => {
 
 function moveTo(it, fid) {
   if (it.folder !== fid) { it.order = maxOrder(D.items.filter((i) => i.folder === fid)); it.folder = fid; }
+  if (it.also) it.also = it.also.filter((x) => x !== fid);
   it.arch = false;
 }
 
@@ -410,6 +412,8 @@ function showMenu(it, x, y) {
     + '<button data-m="edit" role="menuitem">✎ Bearbeiten</button>'
     + '<div class="sep"></div><div class="lbl">Verschieben nach</div>'
     + others.map((f) => `<button data-m="mv" data-f="${esc(f.id)}" role="menuitem">→ ${esc(f.name)}</button>`).join('')
+    + '<div class="sep"></div><div class="lbl">Zusätzlich auch zeigen in</div>'
+    + D.folders.filter((f) => f.id !== it.folder).map((f) => `<button data-m="also" data-f="${esc(f.id)}" role="menuitemcheckbox" aria-checked="${(it.also || []).includes(f.id)}">${(it.also || []).includes(f.id) ? '☑' : '☐'} ${esc(f.name)}</button>`).join('')
     + '<div class="sep"></div><button data-m="del" class="warn" role="menuitem">✕ Löschen …</button>';
   const m = $('menu'); m.hidden = false;
   const w = m.offsetWidth, h = m.offsetHeight;
@@ -431,6 +435,7 @@ $('menu').addEventListener('click', (e) => {
     case 'arch': it.arch = true; it.fav = false; break;
     case 'unarch': it.arch = false; break;
     case 'mv': moveTo(it, b.dataset.f); break;
+    case 'also': { const a = new Set(it.also || []); a.has(b.dataset.f) ? a.delete(b.dataset.f) : a.add(b.dataset.f); it.also = [...a]; break; }
     case 'edit': openItem(it); return;
     case 'del': openItem(it); $('idel').click(); return;
     default: return;
@@ -505,6 +510,7 @@ $('fright').onclick = () => moveFolder(1);
 $('fdel').onclick = () => {
   if (!$('fdel').dataset.sure) { $('fdel').dataset.sure = '1'; $('fdel').textContent = 'Wirklich löschen?'; return; }
   D.folders = D.folders.filter((f) => f !== curFolder);
+  D.items.forEach((i) => { if (i.also) i.also = i.also.filter((x) => x !== curFolder.id); });
   D.removedFolders = (D.removedFolders || []).concat([curFolder.id]);
   sel = FAV; $('fdlg').close(); changed();
 };
