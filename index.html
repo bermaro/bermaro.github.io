@@ -57,7 +57,7 @@ a.card:hover{border-color:var(--ink);transform:translateY(-1px)}
 </head>
 <body>
 <div id="lock">
-  <form class="box" id="lf">
+  <form class="box" id="lf" action="javascript:void(0)">
     <h1>Meine Projekte</h1>
     <p>Bitte Passwort eingeben. Ohne Passwort ist die Liste nicht lesbar.</p>
     <label for="pw">Passwort</label>
@@ -65,6 +65,7 @@ a.card:hover{border-color:var(--ink);transform:translateY(-1px)}
     <label class="chk"><input id="keep" type="checkbox" checked> Auf diesem Gerät angemeldet bleiben</label>
     <button class="btn pri" type="submit" id="go" style="justify-content:center">Öffnen</button>
     <div class="err" id="err" role="alert"></div>
+    <div class="ds" id="ver" style="text-align:right">Version 3</div>
   </form>
 </div>
 
@@ -98,17 +99,26 @@ const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const star = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
 
 let enc = null;
+const mitZeit = (p, ms, txt) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(txt)), ms))]);
 async function loadEnc() {
-  if (!enc) enc = await (await fetch('data.json?v=' + Date.now(), { cache: 'no-store' })).json();
+  if (!enc) {
+    const r = await mitZeit(fetch('data.json?v=' + Date.now(), { cache: 'no-store' }), 15000, 'Liste lädt nicht (Internet prüfen)');
+    if (!r.ok) throw new Error('Liste nicht gefunden (Fehler ' + r.status + ')');
+    enc = await r.json();
+  }
   return enc;
 }
 async function keyFromPw(pw, e) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(e.salt), iterations: e.iter }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
 }
-async function open(key, e) {
+async function entschluesseln(key, e) {
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.iv) }, key, b64(e.ct));
-  const raw = e.v >= 2 ? await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer() : plain;
+  let raw = plain;
+  if (e.v >= 2) {
+    if (typeof DecompressionStream === 'undefined') throw new Error('Browser kann die Liste nicht entpacken. Bitte Browser aktualisieren.');
+    raw = await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer();
+  }
   return JSON.parse(new TextDecoder().decode(raw));
 }
 
@@ -152,17 +162,25 @@ $('out').onclick = () => { try { localStorage.removeItem('hub.key'); } catch (e)
 $('lf').addEventListener('submit', async (ev) => {
   ev.preventDefault();
   $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Prüfe …';
+  let schritt = 'laden';
   try {
+    if (!window.crypto || !crypto.subtle) throw new Error('Dieser Browser kann nicht entschlüsseln. Bitte Chrome, Edge, Firefox oder Safari in aktueller Version nehmen.');
+    $('go').textContent = 'Lade Liste …';
     const e = await loadEnc();
-    const key = await keyFromPw($('pw').value, e);
-    const data = await open(key, e);
+    schritt = 'passwort';
+    $('go').textContent = 'Prüfe Passwort …';
+    const key = await mitZeit(keyFromPw($('pw').value, e), 20000, 'Passwortprüfung dauert zu lange');
+    $('go').textContent = 'Entschlüssle …';
+    const data = await mitZeit(entschluesseln(key, e), 15000, 'Entschlüsseln dauert zu lange');
     if ($('keep').checked) {
       const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
       try { localStorage.setItem('hub.key', JSON.stringify({ salt: e.salt, k: btoa(String.fromCharCode(...raw)) })); } catch (err) {}
     }
     show(data);
   } catch (err) {
-    $('err').textContent = enc ? 'Passwort stimmt nicht.' : 'Liste konnte nicht geladen werden. Internet prüfen.';
+    console.error(err);
+    const msg = err && err.message ? err.message : '';
+    $('err').textContent = (err && err.name === 'OperationError') ? 'Passwort stimmt nicht.' : (msg || 'Unbekannter Fehler');
   }
   $('go').disabled = false; $('go').textContent = 'Öffnen';
 });
@@ -175,7 +193,7 @@ $('lf').addEventListener('submit', async (ev) => {
     const e = await loadEnc();
     if (saved.salt !== e.salt) throw new Error('neu');
     const key = await crypto.subtle.importKey('raw', b64(saved.k), 'AES-GCM', false, ['decrypt']);
-    show(await open(key, e));
+    show(await entschluesseln(key, e));
   } catch (err) {
     try { localStorage.removeItem('hub.key'); } catch (e2) {}
   }
