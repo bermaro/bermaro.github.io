@@ -38,6 +38,14 @@ h1{margin:0 12px 0 0;font-size:26px;font-weight:700;white-space:nowrap}
 .tab.drop{outline:3px dashed var(--acc);outline-offset:-3px}
 .tab.arch{margin-left:auto;color:var(--mut)}
 .card.ar{opacity:.75}
+.types{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}
+.types .lb{font-size:14px;color:var(--mut);margin-right:2px}
+.chip{height:36px;padding:0 12px;border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);cursor:pointer;font-size:14px;display:flex;align-items:center;gap:6px}
+.chip .n{font-size:12px;color:var(--mut)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip.on .n{color:var(--bg);opacity:.8}
+.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.ty{display:inline-block;font-size:12px;padding:0 6px;border-radius:8px;background:var(--soft);margin-right:4px}
 #menu{position:fixed;z-index:50;min-width:230px;max-width:92vw;max-height:80vh;overflow:auto;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgb(0 0 0/.25);padding:6px}
 #menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;padding:0 12px;border:0;background:transparent;border-radius:8px;cursor:pointer;text-align:left;font-size:15px;color:var(--ink)}
 #menu button:hover,#menu button:focus-visible{background:var(--soft);outline:none}
@@ -113,7 +121,7 @@ dialog a{color:var(--acc);font-weight:600}
     <button class="btn pri" type="button" id="go">Öffnen</button>
     <div class="err" id="err" role="alert"></div>
     <noscript><div class="err">JavaScript ist in diesem Browser für diese Seite ausgeschaltet. Bitte erlauben (Schloss-Symbol links neben der Adresse → Website-Einstellungen → JavaScript → Zulassen).</div></noscript>
-    <div class="ds" id="ver" style="text-align:right">Version 9 · startet …</div>
+    <div class="ds" id="ver" style="text-align:right">Version 10 · startet …</div>
   </form>
 </div>
 <script>
@@ -134,6 +142,7 @@ window.addEventListener('unhandledrejection', function (e) { var el = document.g
 </header>
 <main id="main">
   <div class="bar"><h2 id="ttl"></h2><span id="cnt" class="ds"></span><span style="flex:1"></span><button class="btn pri" id="openall" type="button" hidden>Alle öffnen</button><button class="btn" id="folderbtn" type="button" hidden>Ordner bearbeiten</button></div>
+  <div class="types" id="types" aria-label="Nach Typ filtern"></div>
   <div class="hint" id="pophint" hidden></div>
   <div class="hint" id="edithint" hidden>Bearbeiten ist an. Tipp: Rechtsklick (am Handy lange drücken) auf eine Karte öffnet ein Menü mit Archiv, Verschieben, „Zusätzlich auch zeigen in“ (ein Projekt in mehreren Ordnern), Favorit und Löschen. Karten mit der Maus ziehen: auf eine andere Karte = Reihenfolge ändern, auf einen Ordner oben = dorthin verschieben, auf „Favoriten“ = Stern setzen, auf „Archiv“ = ins Archiv. Auf eine Karte klicken (oder den Stift) = Name, Link und Ordner ändern, das geht auch am Handy. Alles wird sofort gespeichert. Zum Beenden oben auf „Fertig“.</div>
   <div id="grid" class="grid"></div>
@@ -148,6 +157,7 @@ window.addEventListener('unhandledrejection', function (e) { var el = document.g
     <div class="fld"><label for="iurl">Link</label><input id="iurl" type="text" inputmode="url" placeholder="https://…"></div>
     <div class="fld"><label for="idesc">Kurze Beschreibung</label><input id="idesc"></div>
     <div class="fld"><label for="ifolder">Ordner</label><select id="ifolder"></select></div>
+    <div class="fld"><label for="itype">Typ</label><select id="itype"></select></div>
     <label class="chk"><input id="ifav" type="checkbox"> Favorit (Stern)</label>
     <label class="chk"><input id="iarch" type="checkbox"> Im Archiv (wird nur unter „Archiv“ angezeigt)</label>
     <div class="row"><button class="btn warn left" id="idel" type="button">Löschen</button><button class="btn" id="icancel" type="button">Abbrechen</button><button class="btn pri" id="isave" type="submit">Speichern</button></div>
@@ -302,6 +312,34 @@ const sortO = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 const inF = (i) => D.folders.some((f) => f.id === i.folder);
 const inFolder = (i, fid) => i.folder === fid || (i.also || []).includes(fid);
 const fname = (id) => (D.folders.find((f) => f.id === id) || {}).name || '';
+/* ---------- Typen ---------- */
+const TYPES = [
+  { id: 'tool', name: 'Werkzeuge', ic: '🛠' },
+  { id: 'bericht', name: 'Berichte', ic: '📊' },
+  { id: 'doku', name: 'Konzepte & Anleitungen', ic: '📄' },
+  { id: 'design', name: 'Entwürfe & Design', ic: '🎨' },
+  { id: 'web', name: 'Webseiten & Shops', ic: '🌐' },
+  { id: 'code', name: 'Code', ic: '💻' }
+];
+function typeOf(i) {
+  if (i.type && TYPES.some((t) => t.id === i.type)) return i.type;
+  const u = (i.url || '').toLowerCase();
+  if (/github\.com\//.test(u)) return 'code';
+  if (/\.pdf($|\?)/.test(u)) return 'doku';
+  if (/^https?:\/\/[^\/]+\/?$/.test(u) && !/claude\.ai/.test(u)) return 'web';
+  const n = i.name.toLowerCase();
+  if (/\.(html?|php)($|\?)|\/$/.test(u) && !/claude\.ai/.test(u) && !byWords(n)) return 'tool';
+  return byWords(n) || (/buchhaltung|manager|rechner|scanner|calculator|tool|lager|versand|retoure|wareneingang|zentrale|berater|app\b|lerner|pilot/.test(n) ? 'tool' : '') || byWords((i.desc || '').toLowerCase()) || 'tool';
+}
+function byWords(n) {
+  if (/entwurf|vorschau|redesign|design|mockup|vorher|3d|bildmappe|badge|produktseite|artikelseite|neugestaltung|layout/.test(n)) return 'design';
+  if (/report|bericht|dashboard|cockpit|lagebild|check|analyse|audit|prüf|vergleich|kalkulation|liquidit|umsatz|simulation|auswertung|statistik/.test(n)) return 'bericht';
+  if (/konzept|anleitung|fahrplan|strategie|übergabe|uebergabe|anmeldung|recherche|plan\b|handbuch|bewerbung|reklamation|doku|optimierung|projektstand|neu aufstellen/.test(n)) return 'doku';
+  return '';
+}
+const tdef = (id) => TYPES.find((t) => t.id === id) || TYPES[0];
+let types = [];
+try { types = JSON.parse(localStorage.getItem('hub.types') || '[]'); } catch (e) {}
 let shown = [];
 function render() {
   D.folders.sort(sortO);
@@ -317,6 +355,10 @@ function render() {
   const q = $('q').value.trim().toLowerCase();
   shown = q ? D.items.filter((i) => (i.name + ' ' + (i.desc || '') + ' ' + fname(i.folder) + (i.arch ? ' archiv' : '')).toLowerCase().includes(q))
     : sel === ARCH ? arc : act.filter((i) => sel === FAV ? i.fav : sel === ALL ? true : sel === NONE ? !inF(i) : inFolder(i, sel));
+  const base = shown;
+  $('types').innerHTML = '<span class="lb">Typ:</span><button class="chip' + (types.length ? '' : ' on') + '" data-ty="" type="button" aria-pressed="' + !types.length + '">Alle <span class="n">' + base.length + '</span></button>' +
+    TYPES.map((t) => { const n = base.filter((i) => typeOf(i) === t.id).length; const on = types.includes(t.id); return (n || on) ? `<button class="chip${on ? ' on' : ''}" data-ty="${t.id}" type="button" aria-pressed="${on}">${t.ic} ${esc(t.name)} <span class="n">${n}</span></button>` : ''; }).join('');
+  if (types.length) shown = shown.filter((i) => types.includes(typeOf(i)));
   shown = shown.slice().sort(sortO);
   $('ttl').textContent = q ? 'Suche' : (tabs.find((t) => t.id === sel) || {}).name;
   $('cnt').textContent = shown.length + (shown.length === 1 ? ' Projekt' : ' Projekte');
@@ -332,7 +374,7 @@ function render() {
     return `<div class="card${u ? '' : ' nolink'}${i.arch ? ' ar' : ''}" data-id="${esc(i.id)}" draggable="true">
       <span class="grip">${SVG(GRIP)}</span>
       <div class="ini${i.fav ? ' f' : ''}">${esc(ini(i.name))}</div>
-      <div><div class="nm">${esc(i.name)}</div><div class="ds">${esc(i.desc || (u ? host(u) : 'Link fehlt noch'))}${(q || sel === ARCH) && fname(i.folder) ? ' · ' + esc(fname(i.folder)) : ''}${!q && sel !== ARCH && i.folder !== sel && fname(i.folder) && (i.also || []).includes(sel) ? ' · auch in ' + esc(fname(i.folder)) : ''}${q && i.arch ? ' · Archiv' : ''}</div></div>
+      <div><div class="nm">${esc(i.name)}</div><div class="ds"><span class="ty" title="${esc(tdef(typeOf(i)).name)}">${tdef(typeOf(i)).ic} ${esc(tdef(typeOf(i)).name.split(' ')[0])}</span>${esc(i.desc || (u ? host(u) : 'Link fehlt noch'))}${(q || sel === ARCH) && fname(i.folder) ? ' · ' + esc(fname(i.folder)) : ''}${!q && sel !== ARCH && i.folder !== sel && fname(i.folder) && (i.also || []).includes(sel) ? ' · auch in ' + esc(fname(i.folder)) : ''}${q && i.arch ? ' · Archiv' : ''}</div></div>
       ${u && !editing ? `<a class="cover" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(i.name)} öffnen"></a>` : ''}
       <span class="acts"><button class="star${i.fav ? ' f' : ''}" data-star="${esc(i.id)}" type="button" aria-label="${i.fav ? 'Favorit entfernen' : 'Als Favorit markieren'}" title="${i.fav ? 'Favorit entfernen' : 'Als Favorit markieren'}">${SVG(STAR, i.fav)}</button><button class="edit" data-edit="${esc(i.id)}" type="button" aria-label="Bearbeiten" title="Bearbeiten">${SVG(PEN)}</button></span>
     </div>`;
@@ -358,6 +400,13 @@ $('tabs').addEventListener('click', (e) => {
   render();
 });
 $('q').addEventListener('input', render);
+$('types').addEventListener('click', (e) => {
+  const c = e.target.closest('.chip'); if (!c) return;
+  const t = c.dataset.ty;
+  if (!t) types = []; else types = types.includes(t) ? types.filter((x) => x !== t) : types.concat([t]);
+  try { localStorage.setItem('hub.types', JSON.stringify(types)); } catch (err) {}
+  render();
+});
 $('grid').addEventListener('click', (e) => {
   const s = e.target.closest('[data-star]');
   if (s) { const it = D.items.find((i) => i.id === s.dataset.star); it.fav = !it.fav; changed(); return; }
@@ -430,6 +479,8 @@ function showMenu(it, x, y) {
     + others.map((f) => `<button data-m="mv" data-f="${esc(f.id)}" role="menuitem">→ ${esc(f.name)}</button>`).join('')
     + '<div class="sep"></div><div class="lbl">Zusätzlich auch zeigen in</div>'
     + D.folders.filter((f) => f.id !== it.folder).map((f) => `<button data-m="also" data-f="${esc(f.id)}" role="menuitemcheckbox" aria-checked="${(it.also || []).includes(f.id)}">${(it.also || []).includes(f.id) ? '☑' : '☐'} ${esc(f.name)}</button>`).join('')
+    + '<div class="sep"></div><div class="lbl">Typ</div>'
+    + TYPES.map((t) => `<button data-m="type" data-ty="${t.id}" role="menuitemradio" aria-checked="${typeOf(it) === t.id}">${typeOf(it) === t.id ? '◉' : '○'} ${t.ic} ${esc(t.name)}</button>`).join('')
     + '<div class="sep"></div><button data-m="del" class="warn" role="menuitem">✕ Löschen …</button>';
   const m = $('menu'); m.hidden = false;
   const w = m.offsetWidth, h = m.offsetHeight;
@@ -452,6 +503,7 @@ $('menu').addEventListener('click', (e) => {
     case 'unarch': it.arch = false; break;
     case 'mv': moveTo(it, b.dataset.f); break;
     case 'also': { const a = new Set(it.also || []); a.has(b.dataset.f) ? a.delete(b.dataset.f) : a.add(b.dataset.f); it.also = [...a]; break; }
+    case 'type': it.type = b.dataset.ty; break;
     case 'edit': openItem(it); return;
     case 'del': openItem(it); $('idel').click(); return;
     default: return;
@@ -473,6 +525,8 @@ function openItem(it) {
   $('ifolder').value = it ? (inF(it) ? it.folder : '') : (D.folders.some((f) => f.id === sel) ? sel : (D.folders[0] || {}).id || '');
   $('ifav').checked = it ? !!it.fav : sel === FAV;
   $('iarch').checked = it ? !!it.arch : false;
+  $('itype').innerHTML = '<option value="">Automatisch' + (it ? ' (' + esc(tdef(typeOf(Object.assign({}, it, { type: '' }))).name) + ')' : '') + '</option>' + TYPES.map((t) => `<option value="${t.id}">${t.ic} ${esc(t.name)}</option>`).join('');
+  $('itype').value = it && it.type ? it.type : '';
   $('idel').hidden = !it; $('idel').textContent = 'Löschen'; $('idel').dataset.sure = '';
   $('idlg').showModal(); $('iname').focus();
 }
@@ -480,8 +534,9 @@ $('iform').addEventListener('submit', (e) => {
   e.preventDefault();
   let url = $('iurl').value.trim();
   if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
-  const v = { name: $('iname').value.trim(), url, desc: $('idesc').value.trim(), folder: $('ifolder').value, fav: $('ifav').checked, arch: $('iarch').checked };
+  const v = { name: $('iname').value.trim(), url, desc: $('idesc').value.trim(), folder: $('ifolder').value, fav: $('ifav').checked, arch: $('iarch').checked, type: $('itype').value };
   if (v.arch) v.fav = false;
+  if (!v.type) { delete v.type; if (curItem) delete curItem.type; }
   if (!v.name) return;
   if (curItem) { if (curItem.folder !== v.folder) curItem.order = maxOrder(D.items.filter((i) => i.folder === v.folder)); Object.assign(curItem, v); }
   else D.items.push(Object.assign({ id: uid('i'), order: maxOrder(D.items.filter((i) => i.folder === v.folder)), added: today() }, v));
@@ -579,7 +634,7 @@ async function anmelden(ev) {
 $('go').addEventListener('click', anmelden);
 $('lf').addEventListener('submit', anmelden);
 $('pw').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') anmelden(ev); });
-$('ver').textContent = 'Version 9 · bereit';
+$('ver').textContent = 'Version 10 · bereit';
 
 (async () => {
   let saved = null;
