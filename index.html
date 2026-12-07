@@ -14,6 +14,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#e9eaec,#141517);--card:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef1);
 --mut:light-dark(#5c6068,#9aa0a9);--line:light-dark(#d3d5da,#2c2f34);--acc:#ff4f00;--soft:light-dark(#f4f4f6,#24272b)}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
@@ -22,7 +23,7 @@ header{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px max(4vw
 h1{margin:0 12px 0 0;font-size:26px;font-weight:700;white-space:nowrap}
 .search{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:46px}
 .search input{border:0;background:transparent;outline:none;flex:1;font-size:16px}
-.btn{height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
+.btn{height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);font-weight:600;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .btn:focus-visible,.tab:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 0;scrollbar-width:none;border-bottom:1px solid var(--line)}
@@ -66,7 +67,7 @@ a.card:hover{border-color:var(--ink);transform:translateY(-1px)}
     <button class="btn pri" type="button" id="go" style="justify-content:center">Öffnen</button>
     <div class="err" id="err" role="alert"></div>
     <noscript><div class="err">JavaScript ist in diesem Browser für diese Seite ausgeschaltet. Bitte erlauben (Schloss-Symbol links neben der Adresse → Website-Einstellungen → JavaScript → Zulassen).</div></noscript>
-    <div class="ds" id="ver" style="text-align:right">Version 4 · startet …</div>
+    <div class="ds" id="ver" style="text-align:right">Version 5 · startet …</div>
   </form>
 </div>
 <script>
@@ -193,7 +194,7 @@ async function anmelden(ev) {
 $('go').addEventListener('click', anmelden);
 $('lf').addEventListener('submit', anmelden);
 $('pw').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') anmelden(ev); });
-$('ver').textContent = 'Version 4 · bereit';
+$('ver').textContent = 'Version 5 · bereit';
 
 (async () => {
   let saved = null;
