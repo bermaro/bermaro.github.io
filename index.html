@@ -4,154 +4,183 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1f3a5f">
+<meta name="theme-color" content="#141517">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Projekte">
 <title>Meine Projekte</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff4f00'/%3E%3Cpath d='M14 22h14l4 5h18v21H14z' fill='white'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
 <style>
-  :root {
-    --bg: #f4f6fa; --card: #ffffff; --text: #1b2330; --muted: #667085;
-    --line: #e3e7ee; --accent: #1f6feb; --accent-soft: #e8f0fe; --warn: #b54708;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #0f141b; --card: #18202b; --text: #e6ebf2; --muted: #93a0b4;
-      --line: #263243; --accent: #5b9dff; --accent-soft: #1b2a40; --warn: #f5a35c;
-    }
-  }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-    -webkit-font-smoothing: antialiased;
-  }
-  header {
-    position: sticky; top: 0; z-index: 5; background: var(--bg);
-    padding: 16px 16px 10px; border-bottom: 1px solid var(--line);
-  }
-  .wrap { max-width: 1100px; margin: 0 auto; }
-  h1 { font-size: 22px; margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px; }
-  h1 small { font-size: 13px; color: var(--muted); font-weight: 400; }
-  #suche {
-    width: 100%; font-size: 17px; padding: 12px 14px; border-radius: 12px;
-    border: 1px solid var(--line); background: var(--card); color: var(--text); outline: none;
-  }
-  #suche:focus { border-color: var(--accent); }
-  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
-  .chips::-webkit-scrollbar { display: none; }
-  .chip {
-    flex: 0 0 auto; border: 1px solid var(--line); background: var(--card); color: var(--text);
-    padding: 7px 12px; border-radius: 999px; font-size: 14px; cursor: pointer; white-space: nowrap;
-  }
-  .chip.aktiv { background: var(--accent); border-color: var(--accent); color: #fff; }
-  main { padding: 8px 16px 60px; }
-  section { margin-top: 22px; }
-  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 10px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
-  a.karte, div.karte {
-    display: flex; gap: 12px; align-items: center; text-decoration: none; color: inherit;
-    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
-    transition: transform .08s, border-color .15s; min-height: 64px;
-  }
-  a.karte:hover { border-color: var(--accent); transform: translateY(-1px); }
-  a.karte:active { transform: scale(.98); }
-  .icon {
-    flex: 0 0 40px; height: 40px; border-radius: 10px; background: var(--accent-soft);
-    display: flex; align-items: center; justify-content: center; font-size: 22px;
-  }
-  .txt { min-width: 0; }
-  .name { font-weight: 600; font-size: 15px; line-height: 1.25; }
-  .besch { font-size: 13px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-  .fehlt { border-style: dashed !important; opacity: .8; }
-  .fehlt .besch { color: var(--warn); }
-  .leer { color: var(--muted); padding: 30px 0; text-align: center; }
-  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 20px; }
+:root{color-scheme:light dark;
+--bg:light-dark(#e9eaec,#141517);--card:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef1);
+--mut:light-dark(#5c6068,#9aa0a9);--line:light-dark(#d3d5da,#2c2f34);--acc:#ff4f00;--soft:light-dark(#f4f4f6,#24272b)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px max(4vw,14px) 0}
+.top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+h1{margin:0 12px 0 0;font-size:26px;font-weight:700;white-space:nowrap}
+.search{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:46px}
+.search input{border:0;background:transparent;outline:none;flex:1;font-size:16px}
+.btn{height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:focus-visible,.tab:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 0;scrollbar-width:none;border-bottom:1px solid var(--line)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;height:44px;padding:0 16px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--soft);cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:500}
+.tab .n{font-size:13px;color:var(--mut)}
+.tab.act{background:var(--card);border-color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
+main{padding:20px max(4vw,14px) 60px}
+.bar{display:flex;gap:10px;align-items:baseline;margin-bottom:14px}
+.bar h2{margin:0;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.card{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:72px;text-decoration:none;color:inherit;transition:border-color .15s,transform .1s}
+a.card:hover{border-color:var(--ink);transform:translateY(-1px)}
+.ini{flex:none;width:42px;height:42px;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
+.ini.f{background:var(--acc);border-color:var(--acc);color:#fff}
+.nm{font-weight:600;line-height:1.25}
+.ds{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.empty{color:var(--mut);padding:40px 0;text-align:center}
+.foot{font-size:13px;color:var(--mut);margin-top:28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.foot button{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;min-height:44px}
+#lock{min-height:100vh;display:grid;place-items:center;padding:24px;background:#141517}
+.box{background:var(--card);border-radius:20px;padding:30px 24px;width:min(400px,100%);display:flex;flex-direction:column;gap:14px}
+.box h1{font-size:28px}
+.box p{margin:0;color:var(--mut);font-size:15px}
+.box label{font-weight:600;font-size:14px}
+.box input[type=password]{height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px;font-size:16px;background:var(--soft);width:100%}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:20px;height:20px}
+.err{color:#d93a00;font-size:14px;min-height:20px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<div id="lock">
+  <form class="box" id="lf">
+    <h1>Meine Projekte</h1>
+    <p>Bitte Passwort eingeben. Ohne Passwort ist die Liste nicht lesbar.</p>
+    <label for="pw">Passwort</label>
+    <input id="pw" type="password" autocomplete="current-password" required>
+    <label class="chk"><input id="keep" type="checkbox" checked> Auf diesem Gerät angemeldet bleiben</label>
+    <button class="btn pri" type="submit" id="go" style="justify-content:center">Öffnen</button>
+    <div class="err" id="err" role="alert"></div>
+  </form>
+</div>
+
+<div id="app" hidden>
 <header>
-  <div class="wrap">
-    <h1>🚀 <span id="titel">Meine Projekte</span> <small id="anzahl"></small></h1>
-    <input id="suche" type="search" placeholder="Suchen … (z. B. Mirka, Report, Latein)" autocomplete="off">
-    <div class="chips" id="chips"></div>
+  <div class="top">
+    <h1>Meine Projekte</h1>
+    <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Suchen in allen Ordnern …" aria-label="Suchen"></label>
+    <a class="btn" id="editlink" target="_blank" rel="noopener" href="https://claude.ai/artifact/VWhZfGZPUpNQWPMsgSDFPb">Bearbeiten</a>
   </div>
+  <nav class="tabs" id="tabs" aria-label="Ordner"></nav>
 </header>
 <main>
-  <div class="wrap" id="liste"><p class="leer">Lade Projekte …</p></div>
+  <div class="bar"><h2 id="ttl"></h2><span id="cnt" class="ds"></span></div>
+  <div id="grid" class="grid"></div>
+  <div class="foot"><span id="stand"></span><button id="out">Abmelden</button></div>
 </main>
-<footer>Liste wird aus <code>projects.json</code> geladen · neue Projekte dort eintragen</footer>
+</div>
 
 <script>
-  let daten = { kategorien: [], projekte: [] };
-  let filterKat = "Alle";
+{
+const FAV = '__fav', ALL = '__all', NONE = '__none';
+let D = { folders: [], items: [] }, sel = FAV;
+try { sel = localStorage.getItem('hub.sel') || FAV; } catch (e) {}
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ini = (n) => (String(n).replace(/[^A-Za-zÄÖÜäöü0-9 ]/g, '').split(' ').filter(Boolean).slice(0, 2).map((w) => w[0]).join('') || '?').toUpperCase();
+const safe = (u) => /^https:\/\//i.test(u || '') ? u : '';
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+const star = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
 
-  function esc(s) {
-    return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  }
+let enc = null;
+async function loadEnc() {
+  if (!enc) enc = await (await fetch('data.json?v=' + Date.now(), { cache: 'no-store' })).json();
+  return enc;
+}
+async function keyFromPw(pw, e) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(e.salt), iterations: e.iter }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+}
+async function open(key, e) {
+  const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.iv) }, key, b64(e.ct));
+  const raw = e.v >= 2 ? await new Response(new Blob([plain]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer() : plain;
+  return JSON.parse(new TextDecoder().decode(raw));
+}
 
-  function karte(p) {
-    const inhalt =
-      '<div class="icon">' + esc(p.icon || "🔗") + '</div>' +
-      '<div class="txt"><div class="name">' + esc(p.name) + '</div>' +
-      '<div class="besch">' + esc(p.beschreibung) + '</div></div>';
-    if (!p.url) return '<div class="karte fehlt">' + inhalt + '</div>';
-    return '<a class="karte" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + inhalt + '</a>';
-  }
+const inF = (i) => D.folders.some((f) => f.id === i.folder);
+function render() {
+  const orphan = D.items.some((i) => !inF(i));
+  const tabs = [{ id: FAV, name: 'Favoriten', n: D.items.filter((i) => i.fav).length }]
+    .concat(D.folders.map((f) => ({ id: f.id, name: f.name, n: D.items.filter((i) => i.folder === f.id).length })))
+    .concat(orphan ? [{ id: NONE, name: 'Ohne Ordner', n: D.items.filter((i) => !inF(i)).length }] : [])
+    .concat([{ id: ALL, name: 'Alle', n: D.items.length }]);
+  if (!tabs.some((t) => t.id === sel)) sel = FAV;
+  $('tabs').innerHTML = tabs.map((t) => `<button class="tab${t.id === sel ? ' act' : ''}" data-t="${esc(t.id)}" aria-pressed="${t.id === sel}">${t.id === FAV ? star : ''}${esc(t.name)} <span class="n">${t.n}</span></button>`).join('');
+  const q = $('q').value.trim().toLowerCase();
+  const fname = (id) => (D.folders.find((f) => f.id === id) || {}).name || '';
+  let list = q ? D.items.filter((i) => (i.name + ' ' + (i.desc || '') + ' ' + fname(i.folder)).toLowerCase().includes(q))
+    : D.items.filter((i) => sel === FAV ? i.fav : sel === ALL ? true : sel === NONE ? !inF(i) : i.folder === sel);
+  list = list.slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  $('ttl').textContent = q ? 'Suche' : (tabs.find((t) => t.id === sel) || {}).name;
+  $('cnt').textContent = list.length + (list.length === 1 ? ' Projekt' : ' Projekte');
+  $('grid').innerHTML = list.map((i) => {
+    const u = safe(i.url);
+    const body = `<div class="ini${i.fav ? ' f' : ''}">${esc(ini(i.name))}</div><div><div class="nm">${esc(i.name)}</div><div class="ds">${esc(i.desc || (u ? host(u) : 'Link fehlt noch'))}${q && fname(i.folder) ? ' · ' + esc(fname(i.folder)) : ''}</div></div>`;
+    return u ? `<a class="card" href="${esc(u)}" target="_blank" rel="noopener">${body}</a>` : `<div class="card" style="border-style:dashed">${body}</div>`;
+  }).join('') || '<p class="empty">Nichts gefunden.</p>';
+  $('stand').textContent = D.stand ? 'Stand: ' + D.stand : '';
+}
+function show(data) {
+  D = { folders: (data.folders || []).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0)), items: data.items || [], stand: data.stand };
+  $('lock').hidden = true; $('app').hidden = false; render();
+}
 
-  function zeichnen() {
-    const q = document.getElementById("suche").value.trim().toLowerCase();
-    const treffer = daten.projekte.filter(p => {
-      if (filterKat === "⭐ Favoriten" && !p.favorit) return false;
-      if (filterKat !== "Alle" && filterKat !== "⭐ Favoriten" && p.kategorie !== filterKat) return false;
-      if (!q) return true;
-      return (p.name + " " + p.beschreibung + " " + p.kategorie).toLowerCase().includes(q);
-    });
+$('tabs').addEventListener('click', (e) => {
+  const t = e.target.closest('.tab'); if (!t) return;
+  sel = t.dataset.t; $('q').value = '';
+  try { localStorage.setItem('hub.sel', sel); } catch (err) {}
+  render();
+});
+$('q').addEventListener('input', render);
+$('out').onclick = () => { try { localStorage.removeItem('hub.key'); } catch (e) {} location.reload(); };
 
-    let html = "";
-    if (filterKat === "Alle" && !q) {
-      const favs = treffer.filter(p => p.favorit);
-      if (favs.length) html += '<section><h2>⭐ Favoriten</h2><div class="grid">' + favs.map(karte).join("") + '</div></section>';
+$('lf').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Prüfe …';
+  try {
+    const e = await loadEnc();
+    const key = await keyFromPw($('pw').value, e);
+    const data = await open(key, e);
+    if ($('keep').checked) {
+      const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
+      try { localStorage.setItem('hub.key', JSON.stringify({ salt: e.salt, k: btoa(String.fromCharCode(...raw)) })); } catch (err) {}
     }
-
-    const kats = [...daten.kategorien];
-    treffer.forEach(p => { if (!kats.includes(p.kategorie)) kats.push(p.kategorie); });
-    kats.forEach(k => {
-      const liste = treffer.filter(p => p.kategorie === k);
-      if (liste.length) html += '<section><h2>' + esc(k) + ' (' + liste.length + ')</h2><div class="grid">' + liste.map(karte).join("") + '</div></section>';
-    });
-
-    document.getElementById("liste").innerHTML = html || '<p class="leer">Nichts gefunden.</p>';
+    show(data);
+  } catch (err) {
+    $('err').textContent = enc ? 'Passwort stimmt nicht.' : 'Liste konnte nicht geladen werden. Internet prüfen.';
   }
+  $('go').disabled = false; $('go').textContent = 'Öffnen';
+});
 
-  function chipsBauen() {
-    const kats = [...daten.kategorien];
-    daten.projekte.forEach(p => { if (!kats.includes(p.kategorie)) kats.push(p.kategorie); });
-    const alle = ["Alle", "⭐ Favoriten", ...kats];
-    document.getElementById("chips").innerHTML = alle.map(k =>
-      '<button class="chip' + (k === filterKat ? ' aktiv' : '') + '" data-k="' + esc(k) + '">' + esc(k) + '</button>'
-    ).join("");
-    document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
-      filterKat = b.dataset.k;
-      chipsBauen();
-      zeichnen();
-    });
+(async () => {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('hub.key') || 'null'); } catch (e) {}
+  if (!saved) { $('pw').focus(); return; }
+  try {
+    const e = await loadEnc();
+    if (saved.salt !== e.salt) throw new Error('neu');
+    const key = await crypto.subtle.importKey('raw', b64(saved.k), 'AES-GCM', false, ['decrypt']);
+    show(await open(key, e));
+  } catch (err) {
+    try { localStorage.removeItem('hub.key'); } catch (e2) {}
   }
-
-  document.getElementById("suche").addEventListener("input", zeichnen);
-
-  fetch("projects.json?v=" + Date.now(), { cache: "no-store" })
-    .then(r => r.json())
-    .then(d => {
-      daten = d;
-      if (d.titel) { document.getElementById("titel").textContent = d.titel; document.title = d.titel; }
-      document.getElementById("anzahl").textContent = d.projekte.length + " Einträge";
-      chipsBauen();
-      zeichnen();
-    })
-    .catch(() => {
-      document.getElementById("liste").innerHTML = '<p class="leer">projects.json konnte nicht geladen werden.</p>';
-    });
+})();
+}
 </script>
 </body>
 </html>
