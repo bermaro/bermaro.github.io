@@ -121,7 +121,7 @@ dialog a{color:var(--acc);font-weight:600}
     <button class="btn pri" type="button" id="go">Öffnen</button>
     <div class="err" id="err" role="alert"></div>
     <noscript><div class="err">JavaScript ist in diesem Browser für diese Seite ausgeschaltet. Bitte erlauben (Schloss-Symbol links neben der Adresse → Website-Einstellungen → JavaScript → Zulassen).</div></noscript>
-    <div class="ds" id="ver" style="text-align:right">Version 11 · startet …</div>
+    <div class="ds" id="ver" style="text-align:right">Version 12 · startet …</div>
   </form>
 </div>
 <script>
@@ -337,6 +337,7 @@ function byWords(n) {
   if (/konzept|anleitung|fahrplan|strategie|übergabe|uebergabe|anmeldung|recherche|plan\b|handbuch|bewerbung|reklamation|doku|optimierung|projektstand|neu aufstellen/.test(n)) return 'doku';
   return '';
 }
+const USE = ['tool', 'bericht', 'doku', 'design', 'web'];
 const tdef = (id) => TYPES.find((t) => t.id === id) || TYPES[0];
 let types = [];
 try { types = JSON.parse(localStorage.getItem('hub.types') || '[]'); } catch (e) {}
@@ -356,7 +357,9 @@ function render() {
   shown = q ? D.items.filter((i) => (i.name + ' ' + (i.desc || '') + ' ' + fname(i.folder) + (i.arch ? ' archiv' : '')).toLowerCase().includes(q))
     : sel === ARCH ? arc : act.filter((i) => sel === FAV ? i.fav : sel === ALL ? true : sel === NONE ? !inF(i) : inFolder(i, sel));
   const base = shown;
+  const use = USE.every((x) => types.includes(x)) && types.length === USE.length;
   $('types').innerHTML = '<span class="lb">Typ:</span><button class="chip' + (types.length ? '' : ' on') + '" data-ty="" type="button" aria-pressed="' + !types.length + '">Alle <span class="n">' + base.length + '</span></button>' +
+    `<button class="chip${use ? ' on' : ''}" data-ty="__use" type="button" aria-pressed="${use}" title="Zeigt alles, was man benutzen oder anschauen kann. Code-Ablagen (GitHub) werden ausgeblendet.">▶ Nur Nutzbares <span class="n">${base.filter((i) => typeOf(i) !== 'code').length}</span></button><span class="lb" style="margin:0 4px">|</span>` +
     TYPES.map((t) => { const n = base.filter((i) => typeOf(i) === t.id).length; const on = types.includes(t.id); return (n || on) ? `<button class="chip${on ? ' on' : ''}" data-ty="${t.id}" type="button" aria-pressed="${on}">${t.ic} ${esc(t.name)} <span class="n">${n}</span></button>` : ''; }).join('');
   if (types.length) shown = shown.filter((i) => types.includes(typeOf(i)));
   shown = shown.slice().sort(sortO);
@@ -406,7 +409,7 @@ $('q').addEventListener('input', render);
 $('types').addEventListener('click', (e) => {
   const c = e.target.closest('.chip'); if (!c) return;
   const t = c.dataset.ty;
-  if (!t) types = []; else types = types.includes(t) ? types.filter((x) => x !== t) : types.concat([t]);
+  if (!t) types = []; else if (t === '__use') types = USE.slice(); else types = types.includes(t) ? types.filter((x) => x !== t) : types.concat([t]);
   try { localStorage.setItem('hub.types', JSON.stringify(types)); } catch (err) {}
   render();
 });
@@ -644,7 +647,7 @@ async function anmelden(ev) {
 $('go').addEventListener('click', anmelden);
 $('lf').addEventListener('submit', anmelden);
 $('pw').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') anmelden(ev); });
-$('ver').textContent = 'Version 11 · bereit';
+$('ver').textContent = 'Version 12 · bereit';
 
 (async () => {
   let saved = null;
