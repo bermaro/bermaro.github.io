@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f3a5f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Projekte">
+<title>Meine Projekte</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f4f6fa; --card: #ffffff; --text: #1b2330; --muted: #667085;
+    --line: #e3e7ee; --accent: #1f6feb; --accent-soft: #e8f0fe; --warn: #b54708;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f141b; --card: #18202b; --text: #e6ebf2; --muted: #93a0b4;
+      --line: #263243; --accent: #5b9dff; --accent-soft: #1b2a40; --warn: #f5a35c;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    position: sticky; top: 0; z-index: 5; background: var(--bg);
+    padding: 16px 16px 10px; border-bottom: 1px solid var(--line);
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 10px; display: flex; align-items: baseline; gap: 10px; }
+  h1 small { font-size: 13px; color: var(--muted); font-weight: 400; }
+  #suche {
+    width: 100%; font-size: 17px; padding: 12px 14px; border-radius: 12px;
+    border: 1px solid var(--line); background: var(--card); color: var(--text); outline: none;
+  }
+  #suche:focus { border-color: var(--accent); }
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 10px 0 2px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto; border: 1px solid var(--line); background: var(--card); color: var(--text);
+    padding: 7px 12px; border-radius: 999px; font-size: 14px; cursor: pointer; white-space: nowrap;
+  }
+  .chip.aktiv { background: var(--accent); border-color: var(--accent); color: #fff; }
+  main { padding: 8px 16px 60px; }
+  section { margin-top: 22px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 10px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+  a.karte, div.karte {
+    display: flex; gap: 12px; align-items: center; text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+    transition: transform .08s, border-color .15s; min-height: 64px;
+  }
+  a.karte:hover { border-color: var(--accent); transform: translateY(-1px); }
+  a.karte:active { transform: scale(.98); }
+  .icon {
+    flex: 0 0 40px; height: 40px; border-radius: 10px; background: var(--accent-soft);
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
+  }
+  .txt { min-width: 0; }
+  .name { font-weight: 600; font-size: 15px; line-height: 1.25; }
+  .besch { font-size: 13px; color: var(--muted); margin-top: 2px; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .fehlt { border-style: dashed !important; opacity: .8; }
+  .fehlt .besch { color: var(--warn); }
+  .leer { color: var(--muted); padding: 30px 0; text-align: center; }
+  footer { color: var(--muted); font-size: 12px; text-align: center; padding: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>🚀 <span id="titel">Meine Projekte</span> <small id="anzahl"></small></h1>
+    <input id="suche" type="search" placeholder="Suchen … (z. B. Mirka, Report, Latein)" autocomplete="off">
+    <div class="chips" id="chips"></div>
+  </div>
+</header>
+<main>
+  <div class="wrap" id="liste"><p class="leer">Lade Projekte …</p></div>
+</main>
+<footer>Liste wird aus <code>projects.json</code> geladen · neue Projekte dort eintragen</footer>
+
+<script>
+  let daten = { kategorien: [], projekte: [] };
+  let filterKat = "Alle";
+
+  function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  function karte(p) {
+    const inhalt =
+      '<div class="icon">' + esc(p.icon || "🔗") + '</div>' +
+      '<div class="txt"><div class="name">' + esc(p.name) + '</div>' +
+      '<div class="besch">' + esc(p.beschreibung) + '</div></div>';
+    if (!p.url) return '<div class="karte fehlt">' + inhalt + '</div>';
+    return '<a class="karte" href="' + esc(p.url) + '" target="_blank" rel="noopener">' + inhalt + '</a>';
+  }
+
+  function zeichnen() {
+    const q = document.getElementById("suche").value.trim().toLowerCase();
+    const treffer = daten.projekte.filter(p => {
+      if (filterKat === "⭐ Favoriten" && !p.favorit) return false;
+      if (filterKat !== "Alle" && filterKat !== "⭐ Favoriten" && p.kategorie !== filterKat) return false;
+      if (!q) return true;
+      return (p.name + " " + p.beschreibung + " " + p.kategorie).toLowerCase().includes(q);
+    });
+
+    let html = "";
+    if (filterKat === "Alle" && !q) {
+      const favs = treffer.filter(p => p.favorit);
+      if (favs.length) html += '<section><h2>⭐ Favoriten</h2><div class="grid">' + favs.map(karte).join("") + '</div></section>';
+    }
+
+    const kats = [...daten.kategorien];
+    treffer.forEach(p => { if (!kats.includes(p.kategorie)) kats.push(p.kategorie); });
+    kats.forEach(k => {
+      const liste = treffer.filter(p => p.kategorie === k);
+      if (liste.length) html += '<section><h2>' + esc(k) + ' (' + liste.length + ')</h2><div class="grid">' + liste.map(karte).join("") + '</div></section>';
+    });
+
+    document.getElementById("liste").innerHTML = html || '<p class="leer">Nichts gefunden.</p>';
+  }
+
+  function chipsBauen() {
+    const kats = [...daten.kategorien];
+    daten.projekte.forEach(p => { if (!kats.includes(p.kategorie)) kats.push(p.kategorie); });
+    const alle = ["Alle", "⭐ Favoriten", ...kats];
+    document.getElementById("chips").innerHTML = alle.map(k =>
+      '<button class="chip' + (k === filterKat ? ' aktiv' : '') + '" data-k="' + esc(k) + '">' + esc(k) + '</button>'
+    ).join("");
+    document.querySelectorAll(".chip").forEach(b => b.onclick = () => {
+      filterKat = b.dataset.k;
+      chipsBauen();
+      zeichnen();
+    });
+  }
+
+  document.getElementById("suche").addEventListener("input", zeichnen);
+
+  fetch("projects.json?v=" + Date.now(), { cache: "no-store" })
+    .then(r => r.json())
+    .then(d => {
+      daten = d;
+      if (d.titel) { document.getElementById("titel").textContent = d.titel; document.title = d.titel; }
+      document.getElementById("anzahl").textContent = d.projekte.length + " Einträge";
+      chipsBauen();
+      zeichnen();
+    })
+    .catch(() => {
+      document.getElementById("liste").innerHTML = '<p class="leer">projects.json konnte nicht geladen werden.</p>';
+    });
+</script>
+</body>
+</html>
