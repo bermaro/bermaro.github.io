@@ -13,44 +13,61 @@
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#e9eaec,#141517);--card:light-dark(#ffffff,#1d1f22);--ink:light-dark(#111214,#eceef1);
---mut:light-dark(#5c6068,#9aa0a9);--line:light-dark(#d3d5da,#2c2f34);--acc:#ff4f00;--soft:light-dark(#f4f4f6,#24272b)}
+--mut:light-dark(#5c6068,#9aa0a9);--line:light-dark(#d3d5da,#2c2f34);--acc:#ff4f00;--soft:light-dark(#f4f4f6,#24272b);--ok:light-dark(#137a3a,#5fd38d)}
 [hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
-button,input{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 header{position:sticky;top:0;z-index:5;background:var(--bg);padding:16px max(4vw,14px) 0}
 .top{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 h1{margin:0 12px 0 0;font-size:26px;font-weight:700;white-space:nowrap}
-.search{flex:1 1 240px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:46px}
+.search{flex:1 1 220px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:0 12px;height:46px}
 .search input{border:0;background:transparent;outline:none;flex:1;font-size:16px}
-.btn{height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);font-weight:600;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center}
+.btn{height:46px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--card);cursor:pointer;color:var(--ink);font-weight:600;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.btn:focus-visible,.tab:focus-visible,.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.btn.warn{color:#d93a00;border-color:#d93a00}
+.btn:focus-visible,.tab:focus-visible,.star:focus-visible,.edit:focus-visible,.card a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 0 0;scrollbar-width:none;border-bottom:1px solid var(--line)}
 .tabs::-webkit-scrollbar{display:none}
 @media(min-width:700px){.tabs{flex-wrap:wrap;overflow:visible;row-gap:6px}}
-dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:22px;width:min(680px,94vw);max-height:88vh}
-dialog::backdrop{background:rgb(0 0 0/.45)}
-dialog h2{margin:0 0 6px;font-size:22px}
-dialog p{margin:0 0 12px;color:var(--mut);font-size:14px}
-#ptext{width:100%;height:min(46vh,380px);border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:12px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
-.row{display:flex;gap:10px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
 .tab{flex:none;height:44px;padding:0 16px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:var(--soft);cursor:pointer;display:flex;align-items:center;gap:8px;font-weight:500}
 .tab .n{font-size:13px;color:var(--mut)}
 .tab.act{background:var(--card);border-color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--acc)}
-main{padding:20px max(4vw,14px) 60px}
-.bar{display:flex;gap:10px;align-items:baseline;margin-bottom:14px}
+.tab.add{border-style:dashed;background:transparent;color:var(--mut)}
+.tab.drop{outline:3px dashed var(--acc);outline-offset:-3px}
+main{padding:18px max(4vw,14px) 60px}
+.bar{display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;min-height:44px}
 .bar h2{margin:0;font-size:22px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
-.card{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;min-height:72px;text-decoration:none;color:inherit;transition:border-color .15s,transform .1s}
-a.card:hover{border-color:var(--ink);transform:translateY(-1px)}
+.hint{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--acc);border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.card{position:relative;display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 52px 12px 14px;min-height:72px;transition:border-color .15s,transform .1s}
+.card:hover{border-color:var(--ink)}
+.card.nolink{border-style:dashed}
+.card a.cover{position:absolute;inset:0;border-radius:14px}
+.card.dragging{opacity:.35}
+.card.over{box-shadow:-4px 0 0 var(--acc)}
+.editing .card{cursor:grab;padding-left:10px}
+.grip{display:none;flex:none;color:var(--mut)}
+.editing .grip{display:block}
 .ini{flex:none;width:42px;height:42px;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:14px}
 .ini.f{background:var(--acc);border-color:var(--acc);color:#fff}
 .nm{font-weight:600;line-height:1.25}
 .ds{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.acts{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:2px;z-index:2}
+.star,.edit{width:40px;height:40px;border:0;background:transparent;border-radius:10px;cursor:pointer;display:grid;place-items:center;color:var(--mut)}
+.star:hover,.edit:hover{background:var(--soft);color:var(--ink)}
+.star.f{color:var(--acc)}
+.edit{display:none}
+.editing .edit{display:grid}
+.editing .acts{flex-direction:row}
+.editing .card{padding-right:92px}
+.editing .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
 .empty{color:var(--mut);padding:40px 0;text-align:center}
 .foot{font-size:13px;color:var(--mut);margin-top:28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
 .foot button{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;min-height:44px}
+#status{font-size:13px;color:var(--mut)}
+#status.ok{color:var(--ok)}#status.bad{color:#d93a00;font-weight:600}
 #lock{min-height:100vh;display:grid;place-items:center;padding:24px;background:#141517}
 .box{background:var(--card);border-radius:20px;padding:30px 24px;width:min(400px,100%);display:flex;flex-direction:column;gap:14px}
 .box h1{font-size:28px}
@@ -60,6 +77,20 @@ a.card:hover{border-color:var(--ink);transform:translateY(-1px)}
 .chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
 .chk input{width:20px;height:20px}
 .err{color:#d93a00;font-size:14px;min-height:20px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);padding:22px;width:min(560px,94vw);max-height:90vh}
+dialog.wide{width:min(680px,94vw)}
+dialog::backdrop{background:rgb(0 0 0/.45)}
+dialog h2{margin:0 0 6px;font-size:22px}
+dialog p{margin:0 0 12px;color:var(--mut);font-size:14px}
+dialog ol{margin:0 0 12px;padding-left:22px;font-size:15px}
+dialog ol li{margin-bottom:6px}
+dialog a{color:var(--acc);font-weight:600}
+.fld{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.fld label{font-weight:600;font-size:14px}
+.fld input,.fld select{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--soft);width:100%}
+#ptext{width:100%;height:min(46vh,380px);border:1px solid var(--line);border-radius:10px;background:var(--soft);padding:12px;font:13px/1.5 ui-monospace,Consolas,monospace;resize:vertical}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap;align-items:center}
+.row .left{margin-right:auto}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -71,10 +102,10 @@ a.card:hover{border-color:var(--ink);transform:translateY(-1px)}
     <label for="pw">Passwort</label>
     <input id="pw" type="password" autocomplete="current-password" required>
     <label class="chk"><input id="keep" type="checkbox" checked> Auf diesem Gerät angemeldet bleiben</label>
-    <button class="btn pri" type="button" id="go" style="justify-content:center">Öffnen</button>
+    <button class="btn pri" type="button" id="go">Öffnen</button>
     <div class="err" id="err" role="alert"></div>
     <noscript><div class="err">JavaScript ist in diesem Browser für diese Seite ausgeschaltet. Bitte erlauben (Schloss-Symbol links neben der Adresse → Website-Einstellungen → JavaScript → Zulassen).</div></noscript>
-    <div class="ds" id="ver" style="text-align:right">Version 6 · startet …</div>
+    <div class="ds" id="ver" style="text-align:right">Version 7 · startet …</div>
   </form>
 </div>
 <script>
@@ -87,28 +118,72 @@ window.addEventListener('unhandledrejection', function (e) { var el = document.g
   <div class="top">
     <h1>Meine Projekte</h1>
     <label class="search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Suchen in allen Ordnern …" aria-label="Suchen"></label>
+    <button class="btn pri" id="newbtn" type="button">+ Neu</button>
+    <button class="btn" id="editbtn" type="button" aria-pressed="false">Bearbeiten</button>
     <button class="btn" id="promptbtn" type="button">Prompt</button>
-    <a class="btn" id="editlink" target="_blank" rel="noopener" href="https://claude.ai/artifact/VWhZfGZPUpNQWPMsgSDFPb">Bearbeiten</a>
   </div>
   <nav class="tabs" id="tabs" aria-label="Ordner"></nav>
 </header>
-<main>
-  <div class="bar"><h2 id="ttl"></h2><span id="cnt" class="ds"></span></div>
+<main id="main">
+  <div class="bar"><h2 id="ttl"></h2><span id="cnt" class="ds"></span><span style="flex:1"></span><button class="btn" id="folderbtn" type="button" hidden>Ordner bearbeiten</button></div>
+  <div class="hint" id="edithint" hidden>Bearbeiten ist an. Karten mit der Maus ziehen: auf eine andere Karte = Reihenfolge ändern, auf einen Ordner oben = dorthin verschieben, auf „Favoriten“ = Stern setzen. Auf eine Karte klicken (oder den Stift) = Name, Link und Ordner ändern, das geht auch am Handy. Alles wird sofort gespeichert. Zum Beenden oben auf „Fertig“.</div>
   <div id="grid" class="grid"></div>
-  <div class="foot"><span id="stand"></span><button id="out">Abmelden</button></div>
+  <div class="foot"><span id="stand"></span><span id="status"></span><button id="keybtn" type="button">GitHub-Schlüssel</button><button id="out" type="button">Abmelden</button></div>
 </main>
-<dialog id="pdlg" aria-labelledby="ptitle">
+
+<dialog id="idlg" aria-labelledby="ititle">
+  <form method="dialog" id="iform">
+    <h2 id="ititle">Neues Projekt</h2>
+    <div class="fld"><label for="iname">Name</label><input id="iname" required></div>
+    <div class="fld"><label for="iurl">Link</label><input id="iurl" type="text" inputmode="url" placeholder="https://…"></div>
+    <div class="fld"><label for="idesc">Kurze Beschreibung</label><input id="idesc"></div>
+    <div class="fld"><label for="ifolder">Ordner</label><select id="ifolder"></select></div>
+    <label class="chk"><input id="ifav" type="checkbox"> Favorit (Stern)</label>
+    <div class="row"><button class="btn warn left" id="idel" type="button">Löschen</button><button class="btn" id="icancel" type="button">Abbrechen</button><button class="btn pri" id="isave" type="submit">Speichern</button></div>
+  </form>
+</dialog>
+
+<dialog id="fdlg" aria-labelledby="ftitle">
+  <form method="dialog" id="fform">
+    <h2 id="ftitle">Neuer Ordner</h2>
+    <div class="fld"><label for="fname">Name des Ordners</label><input id="fname" required></div>
+    <div class="row" id="fmove"><span class="ds left">Position:</span><button class="btn" id="fleft" type="button">← Nach links</button><button class="btn" id="fright" type="button">Nach rechts →</button></div>
+    <p id="fdelinfo" class="ds" style="margin-top:10px"></p>
+    <div class="row"><button class="btn warn left" id="fdel" type="button">Ordner löschen</button><button class="btn" id="fcancel" type="button">Abbrechen</button><button class="btn pri" type="submit">Speichern</button></div>
+  </form>
+</dialog>
+
+<dialog id="kdlg" class="wide" aria-labelledby="ktitle">
+  <form method="dialog" id="kform">
+    <h2 id="ktitle">Einmalig: GitHub-Schlüssel einrichten</h2>
+    <p>Damit deine Änderungen gespeichert werden, braucht die Seite einen Schlüssel für dein GitHub. Er wird mit deinem Passwort verschlüsselt abgelegt und darf nur diese eine Seite ändern.</p>
+    <ol>
+      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Diesen Link öffnen</a> (du musst bei GitHub angemeldet sein).</li>
+      <li><b>Token name:</b> Startseite. <b>Expiration:</b> „No expiration“ (oder 1 Jahr).</li>
+      <li><b>Repository access:</b> „Only select repositories“ → <b>bermaro.github.io</b> auswählen.</li>
+      <li><b>Permissions → Repository permissions → Contents:</b> „Read and write“ einstellen.</li>
+      <li>Unten auf <b>Generate token</b> klicken, den Schlüssel (fängt mit <b>github_pat_</b> an) kopieren und hier einfügen.</li>
+    </ol>
+    <div class="fld"><label for="ktoken">Schlüssel</label><input id="ktoken" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></div>
+    <div class="err" id="kerr"></div>
+    <div class="row"><button class="btn" id="kcancel" type="button">Später</button><button class="btn pri" id="ksave" type="submit">Schlüssel prüfen und speichern</button></div>
+  </form>
+</dialog>
+
+<dialog id="pdlg" class="wide" aria-labelledby="ptitle">
   <h2 id="ptitle">Prompt zum Eintragen</h2>
-  <p>In einem anderen Claude-Projekt einfügen. Dann trägt sich das Projekt selbst in diese Startseite ein.</p>
+  <p>In einem anderen Claude-Projekt einfügen. Dann trägt sich das Projekt selbst in diese Startseite ein (erscheint hier nach dem Abgleich um 21:13 Uhr).</p>
   <textarea id="ptext" readonly></textarea>
-  <div class="row"><span id="pmsg" class="ds" style="margin-right:auto;align-self:center"></span><button class="btn" id="pclose" type="button">Schließen</button><button class="btn pri" id="pcopy" type="button">Kopieren</button></div>
+  <div class="row"><span id="pmsg" class="ds left"></span><button class="btn" id="pclose" type="button">Schließen</button><button class="btn pri" id="pcopy" type="button">Kopieren</button></div>
 </dialog>
 </div>
 
 <script>
 {
+const OWNER = 'bermaro', REPO = 'bermaro.github.io', FILE = 'data.json';
+const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/${FILE}`;
 const FAV = '__fav', ALL = '__all', NONE = '__none';
-let D = { folders: [], items: [] }, sel = FAV;
+let D = { folders: [], items: [] }, sel = FAV, editing = false, KEY = null, ENC = null, SHA = null;
 try { sel = localStorage.getItem('hub.sel') || FAV; } catch (e) {}
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -116,21 +191,32 @@ const ini = (n) => (String(n).replace(/[^A-Za-zÄÖÜäöü0-9 ]/g, '').split(' 
 const safe = (u) => /^https:\/\//i.test(u || '') ? u : '';
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
-const star = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>';
-
-let enc = null;
+const tob64 = (u8) => { let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode(...u8.subarray(i, i + 0x8000)); return btoa(s); };
+const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const today = () => new Date().toISOString().slice(0, 10);
+const stand = () => new Date().toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const SVG = (d, f, s) => `<svg width="${s || 20}" height="${s || 20}" viewBox="0 0 24 24" fill="${f ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const STAR = 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z';
+const PEN = 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4';
+const GRIP = 'M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01';
 const mitZeit = (p, ms, txt) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error(txt)), ms))]);
+const maxOrder = (list) => Math.max(0, ...list.map((i) => i.order ?? 0)) + 10;
+
+/* ---------- Laden und Verschlüsseln ---------- */
 async function loadEnc() {
-  if (!enc) {
-    const r = await mitZeit(fetch('data.json?v=' + Date.now(), { cache: 'no-store' }), 15000, 'Liste lädt nicht (Internet prüfen)');
-    if (!r.ok) throw new Error('Liste nicht gefunden (Fehler ' + r.status + ')');
-    enc = await r.json();
-  }
-  return enc;
+  if (ENC) return ENC;
+  try {
+    const r = await mitZeit(fetch(API + '?ref=main&t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } }), 10000, 'zeit');
+    if (r.ok) { const j = await r.json(); SHA = j.sha; ENC = JSON.parse(new TextDecoder().decode(b64(j.content.replace(/\s/g, '')))); return ENC; }
+  } catch (e) {}
+  const r = await mitZeit(fetch('data.json?v=' + Date.now(), { cache: 'no-store' }), 15000, 'Liste lädt nicht (Internet prüfen)');
+  if (!r.ok) throw new Error('Liste nicht gefunden (Fehler ' + r.status + ')');
+  ENC = await r.json();
+  return ENC;
 }
 async function keyFromPw(pw, e) {
   const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']);
-  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(e.salt), iterations: e.iter }, base, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b64(e.salt), iterations: e.iter }, base, { name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt']);
 }
 async function entschluesseln(key, e) {
   const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(e.iv) }, key, b64(e.ct));
@@ -141,43 +227,236 @@ async function entschluesseln(key, e) {
   }
   return JSON.parse(new TextDecoder().decode(raw));
 }
+async function verschluesseln(data) {
+  const packed = new Uint8Array(await new Response(new Blob([new TextEncoder().encode(JSON.stringify(data))]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, KEY, packed));
+  return { v: 2, iter: ENC.iter, salt: ENC.salt, iv: tob64(iv), ct: tob64(ct) };
+}
 
+/* ---------- Speichern auf GitHub ---------- */
+let saveTimer = null, saving = false, again = false, dirty = false;
+function setStatus(t, cls) { $('status').textContent = t; $('status').className = cls || ''; }
+function changed() {
+  D.stand = stand();
+  render();
+  dirty = true;
+  if (!D.gh) { setStatus('Nicht gespeichert: GitHub-Schlüssel fehlt', 'bad'); openKey(); return; }
+  setStatus('Speichere …');
+  clearTimeout(saveTimer); saveTimer = setTimeout(save, 800);
+}
+function plainData() { return { folders: D.folders, items: D.items, stand: D.stand, prompt: D.prompt, removed: D.removed, removedFolders: D.removedFolders, gh: D.gh }; }
+async function ghGet(token) {
+  const r = await fetch(API + '?ref=main&t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + token } });
+  if (r.status === 401) throw new Error('GitHub-Schlüssel ungültig oder abgelaufen');
+  if (r.status === 403 || r.status === 404) throw new Error('GitHub-Schlüssel hat keinen Zugriff auf bermaro.github.io');
+  if (!r.ok) throw new Error('GitHub antwortet nicht (Fehler ' + r.status + ')');
+  return r.json();
+}
+async function save() {
+  if (saving) { again = true; return; }
+  saving = true; dirty = false;
+  try {
+    const remote = await ghGet(D.gh);
+    if (SHA && remote.sha !== SHA) {
+      // Inzwischen von außen geändert (z. B. abendlicher Abgleich): neue Einträge übernehmen
+      try {
+        const other = await entschluesseln(KEY, JSON.parse(new TextDecoder().decode(b64(remote.content.replace(/\s/g, '')))));
+        const have = new Set(D.items.map((i) => i.id)), gone = new Set(D.removed || []);
+        (other.items || []).forEach((i) => { if (i.id && !have.has(i.id) && !gone.has(i.id) && !gone.has(i.url)) D.items.push(i); });
+        const hf = new Set(D.folders.map((f) => f.id));
+        (other.folders || []).forEach((f) => { if (!hf.has(f.id) && !(D.removedFolders || []).includes(f.id)) D.folders.push(f); });
+        if (other.prompt) D.prompt = other.prompt;
+      } catch (e) {}
+    }
+    const body = JSON.stringify(await verschluesseln(plainData()));
+    const r = await fetch(API, { method: 'PUT', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + D.gh, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ message: 'Startseite bearbeitet ' + D.stand, content: btoa(body), sha: remote.sha, branch: 'main' }) });
+    if (r.status === 409 || r.status === 422) { SHA = null; again = true; throw new Error('wiederholen'); }
+    if (!r.ok) throw new Error('Speichern fehlgeschlagen (Fehler ' + r.status + ')');
+    const j = await r.json(); SHA = j.content.sha;
+    setStatus('Gespeichert ✓', 'ok');
+    render();
+  } catch (e) {
+    if (e.message !== 'wiederholen') { setStatus(e.message, 'bad'); dirty = true; }
+  }
+  saving = false;
+  if (again) { again = false; setTimeout(save, 300); }
+}
+window.addEventListener('beforeunload', (e) => { if (saving || (dirty && D.gh)) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------- Anzeige ---------- */
+const sortO = (a, b) => (a.order ?? 0) - (b.order ?? 0);
 const inF = (i) => D.folders.some((f) => f.id === i.folder);
+const fname = (id) => (D.folders.find((f) => f.id === id) || {}).name || '';
+let shown = [];
 function render() {
+  D.folders.sort(sortO);
   const orphan = D.items.some((i) => !inF(i));
   const tabs = [{ id: FAV, name: 'Favoriten', n: D.items.filter((i) => i.fav).length }]
     .concat(D.folders.map((f) => ({ id: f.id, name: f.name, n: D.items.filter((i) => i.folder === f.id).length })))
     .concat(orphan ? [{ id: NONE, name: 'Ohne Ordner', n: D.items.filter((i) => !inF(i)).length }] : [])
     .concat([{ id: ALL, name: 'Alle', n: D.items.length }]);
   if (!tabs.some((t) => t.id === sel)) sel = FAV;
-  $('tabs').innerHTML = tabs.map((t) => `<button class="tab${t.id === sel ? ' act' : ''}" data-t="${esc(t.id)}" aria-pressed="${t.id === sel}">${t.id === FAV ? star : ''}${esc(t.name)} <span class="n">${t.n}</span></button>`).join('');
+  $('tabs').innerHTML = tabs.map((t) => `<button class="tab${t.id === sel ? ' act' : ''}" data-t="${esc(t.id)}" aria-pressed="${t.id === sel}" type="button">${t.id === FAV ? SVG(STAR, true, 16) : ''}${esc(t.name)} <span class="n">${t.n}</span></button>`).join('')
+    + (editing ? '<button class="tab add" id="addfolder" type="button">+ Ordner</button>' : '');
   const q = $('q').value.trim().toLowerCase();
-  const fname = (id) => (D.folders.find((f) => f.id === id) || {}).name || '';
-  let list = q ? D.items.filter((i) => (i.name + ' ' + (i.desc || '') + ' ' + fname(i.folder)).toLowerCase().includes(q))
+  shown = q ? D.items.filter((i) => (i.name + ' ' + (i.desc || '') + ' ' + fname(i.folder)).toLowerCase().includes(q))
     : D.items.filter((i) => sel === FAV ? i.fav : sel === ALL ? true : sel === NONE ? !inF(i) : i.folder === sel);
-  list = list.slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+  shown = shown.slice().sort(sortO);
   $('ttl').textContent = q ? 'Suche' : (tabs.find((t) => t.id === sel) || {}).name;
-  $('cnt').textContent = list.length + (list.length === 1 ? ' Projekt' : ' Projekte');
-  $('grid').innerHTML = list.map((i) => {
+  $('cnt').textContent = shown.length + (shown.length === 1 ? ' Projekt' : ' Projekte');
+  $('folderbtn').hidden = !(editing && !q && D.folders.some((f) => f.id === sel));
+  $('main').classList.toggle('editing', editing);
+  $('edithint').hidden = !editing;
+  $('grid').innerHTML = shown.map((i) => {
     const u = safe(i.url);
-    const body = `<div class="ini${i.fav ? ' f' : ''}">${esc(ini(i.name))}</div><div><div class="nm">${esc(i.name)}</div><div class="ds">${esc(i.desc || (u ? host(u) : 'Link fehlt noch'))}${q && fname(i.folder) ? ' · ' + esc(fname(i.folder)) : ''}</div></div>`;
-    return u ? `<a class="card" href="${esc(u)}" target="_blank" rel="noopener">${body}</a>` : `<div class="card" style="border-style:dashed">${body}</div>`;
-  }).join('') || '<p class="empty">Nichts gefunden.</p>';
+    return `<div class="card${u ? '' : ' nolink'}" data-id="${esc(i.id)}" draggable="${editing}">
+      <span class="grip">${SVG(GRIP)}</span>
+      <div class="ini${i.fav ? ' f' : ''}">${esc(ini(i.name))}</div>
+      <div><div class="nm">${esc(i.name)}</div><div class="ds">${esc(i.desc || (u ? host(u) : 'Link fehlt noch'))}${q && fname(i.folder) ? ' · ' + esc(fname(i.folder)) : ''}</div></div>
+      ${u && !editing ? `<a class="cover" href="${esc(u)}" target="_blank" rel="noopener" aria-label="${esc(i.name)} öffnen"></a>` : ''}
+      <span class="acts"><button class="star${i.fav ? ' f' : ''}" data-star="${esc(i.id)}" type="button" aria-label="${i.fav ? 'Favorit entfernen' : 'Als Favorit markieren'}" title="${i.fav ? 'Favorit entfernen' : 'Als Favorit markieren'}">${SVG(STAR, i.fav)}</button><button class="edit" data-edit="${esc(i.id)}" type="button" aria-label="Bearbeiten" title="Bearbeiten">${SVG(PEN)}</button></span>
+    </div>`;
+  }).join('') || `<p class="empty">${q ? 'Nichts gefunden.' : sel === FAV ? 'Noch keine Favoriten. Klick bei einem Projekt auf den Stern.' : 'Hier ist noch nichts. Mit „+ Neu“ etwas anlegen.'}</p>`;
   $('stand').textContent = D.stand ? 'Stand: ' + D.stand : '';
+  $('keybtn').textContent = D.gh ? 'GitHub-Schlüssel ändern' : 'GitHub-Schlüssel einrichten';
 }
 function show(data) {
-  D = { folders: (data.folders || []).slice().sort((a, b) => (a.order ?? 0) - (b.order ?? 0)), items: data.items || [], stand: data.stand, prompt: data.prompt || '' };
+  D = { folders: data.folders || [], items: data.items || [], stand: data.stand, prompt: data.prompt || '', removed: data.removed || [], removedFolders: data.removedFolders || [], gh: data.gh || '' };
+  D.items.forEach((i) => { if (!i.id) i.id = uid('i'); });
   $('promptbtn').hidden = !D.prompt;
   $('lock').hidden = true; $('app').hidden = false; render();
+  if (!D.gh) setStatus('Zum Speichern von Änderungen fehlt noch der GitHub-Schlüssel (Link rechts).', 'bad');
 }
 
+/* ---------- Klicks ---------- */
 $('tabs').addEventListener('click', (e) => {
+  if (e.target.closest('#addfolder')) { openFolder(null); return; }
   const t = e.target.closest('.tab'); if (!t) return;
   sel = t.dataset.t; $('q').value = '';
   try { localStorage.setItem('hub.sel', sel); } catch (err) {}
   render();
 });
 $('q').addEventListener('input', render);
+$('grid').addEventListener('click', (e) => {
+  const s = e.target.closest('[data-star]');
+  if (s) { const it = D.items.find((i) => i.id === s.dataset.star); it.fav = !it.fav; changed(); return; }
+  const ed = e.target.closest('[data-edit]');
+  if (ed) { openItem(D.items.find((i) => i.id === ed.dataset.edit)); return; }
+  if (editing) { const c = e.target.closest('.card'); if (c) openItem(D.items.find((i) => i.id === c.dataset.id)); }
+});
+$('editbtn').onclick = () => { editing = !editing; $('editbtn').classList.toggle('on', editing); $('editbtn').setAttribute('aria-pressed', editing); $('editbtn').textContent = editing ? 'Fertig' : 'Bearbeiten'; render(); };
+$('newbtn').onclick = () => openItem(null);
+$('folderbtn').onclick = () => openFolder(D.folders.find((f) => f.id === sel));
+$('keybtn').onclick = () => openKey();
+$('out').onclick = () => { try { localStorage.removeItem('hub.key'); } catch (e) {} location.reload(); };
+
+/* ---------- Drag and Drop ---------- */
+let dragId = null;
+const clearMarks = () => document.querySelectorAll('.dragging,.over,.drop').forEach((x) => x.classList.remove('dragging', 'over', 'drop'));
+$('grid').addEventListener('dragstart', (e) => { const c = e.target.closest('.card'); if (!c || !editing) return; dragId = c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', dragId); });
+$('grid').addEventListener('dragend', () => { dragId = null; clearMarks(); });
+$('grid').addEventListener('dragover', (e) => { if (!dragId) return; const c = e.target.closest('.card'); if (!c) return; e.preventDefault(); document.querySelectorAll('.card.over').forEach((x) => x !== c && x.classList.remove('over')); c.classList.add('over'); });
+$('grid').addEventListener('drop', (e) => {
+  if (!dragId) return; e.preventDefault();
+  const c = e.target.closest('.card'); const id = dragId; dragId = null; clearMarks();
+  if (!c || c.dataset.id === id) return;
+  const used = shown.map((i) => i.order ?? 0).sort((a, b) => a - b);
+  const list = shown.filter((i) => i.id !== id);
+  list.splice(list.findIndex((i) => i.id === c.dataset.id), 0, D.items.find((i) => i.id === id));
+  list.forEach((i, n) => { i.order = used[n]; });
+  changed();
+});
+$('tabs').addEventListener('dragover', (e) => { if (!dragId) return; const t = e.target.closest('.tab'); if (!t || !t.dataset.t || t.dataset.t === ALL || t.dataset.t === NONE) return; e.preventDefault(); document.querySelectorAll('.tab.drop').forEach((x) => x.classList.remove('drop')); t.classList.add('drop'); });
+$('tabs').addEventListener('dragleave', (e) => { const t = e.target.closest('.tab'); if (t) t.classList.remove('drop'); });
+$('tabs').addEventListener('drop', (e) => {
+  if (!dragId) return; const t = e.target.closest('.tab'); const id = dragId; dragId = null; clearMarks();
+  if (!t || !t.dataset.t) return; e.preventDefault();
+  const it = D.items.find((i) => i.id === id);
+  if (t.dataset.t === FAV) it.fav = true;
+  else if (t.dataset.t !== ALL && t.dataset.t !== NONE && t.dataset.t !== it.folder) { it.order = maxOrder(D.items.filter((i) => i.folder === t.dataset.t)); it.folder = t.dataset.t; }
+  changed();
+});
+
+/* ---------- Projekt-Dialog ---------- */
+let curItem = null;
+function openItem(it) {
+  curItem = it;
+  $('ititle').textContent = it ? 'Projekt bearbeiten' : 'Neues Projekt';
+  $('ifolder').innerHTML = D.folders.map((f) => `<option value="${esc(f.id)}">${esc(f.name)}</option>`).join('') + '<option value="">(ohne Ordner)</option>';
+  $('iname').value = it ? it.name : ''; $('iurl').value = it ? (it.url || '') : ''; $('idesc').value = it ? (it.desc || '') : '';
+  $('ifolder').value = it ? (inF(it) ? it.folder : '') : (D.folders.some((f) => f.id === sel) ? sel : (D.folders[0] || {}).id || '');
+  $('ifav').checked = it ? !!it.fav : sel === FAV;
+  $('idel').hidden = !it; $('idel').textContent = 'Löschen'; $('idel').dataset.sure = '';
+  $('idlg').showModal(); $('iname').focus();
+}
+$('iform').addEventListener('submit', (e) => {
+  e.preventDefault();
+  let url = $('iurl').value.trim();
+  if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
+  const v = { name: $('iname').value.trim(), url, desc: $('idesc').value.trim(), folder: $('ifolder').value, fav: $('ifav').checked };
+  if (!v.name) return;
+  if (curItem) { if (curItem.folder !== v.folder) curItem.order = maxOrder(D.items.filter((i) => i.folder === v.folder)); Object.assign(curItem, v); }
+  else D.items.push(Object.assign({ id: uid('i'), order: maxOrder(D.items.filter((i) => i.folder === v.folder)), added: today() }, v));
+  $('idlg').close(); changed();
+});
+$('icancel').onclick = () => $('idlg').close();
+$('idel').onclick = () => {
+  if (!$('idel').dataset.sure) { $('idel').dataset.sure = '1'; $('idel').textContent = 'Wirklich löschen?'; return; }
+  D.items = D.items.filter((i) => i !== curItem);
+  D.removed = (D.removed || []).concat([curItem.id, curItem.url].filter(Boolean));
+  $('idlg').close(); changed();
+};
+
+/* ---------- Ordner-Dialog ---------- */
+let curFolder = null;
+function openFolder(f) {
+  curFolder = f;
+  $('ftitle').textContent = f ? 'Ordner bearbeiten' : 'Neuer Ordner';
+  $('fname').value = f ? f.name : '';
+  $('fmove').hidden = !f; $('fdel').hidden = !f; $('fdel').textContent = 'Ordner löschen'; $('fdel').dataset.sure = '';
+  const n = f ? D.items.filter((i) => i.folder === f.id).length : 0;
+  $('fdelinfo').textContent = f && n ? `Beim Löschen kommen die ${n} Projekte darin nach „Ohne Ordner“. Sie werden nicht gelöscht.` : '';
+  $('fdlg').showModal(); $('fname').focus();
+}
+$('fform').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const name = $('fname').value.trim(); if (!name) return;
+  if (curFolder) curFolder.name = name;
+  else { const id = uid('f'); D.folders.push({ id, name, order: maxOrder(D.folders) }); sel = id; }
+  $('fdlg').close(); changed();
+});
+$('fcancel').onclick = () => $('fdlg').close();
+function moveFolder(dir) {
+  const list = D.folders.slice().sort(sortO), i = list.indexOf(curFolder), j = i + dir;
+  if (j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  list.forEach((f, n) => { f.order = (n + 1) * 10; });
+  changed();
+}
+$('fleft').onclick = () => moveFolder(-1);
+$('fright').onclick = () => moveFolder(1);
+$('fdel').onclick = () => {
+  if (!$('fdel').dataset.sure) { $('fdel').dataset.sure = '1'; $('fdel').textContent = 'Wirklich löschen?'; return; }
+  D.folders = D.folders.filter((f) => f !== curFolder);
+  D.removedFolders = (D.removedFolders || []).concat([curFolder.id]);
+  sel = FAV; $('fdlg').close(); changed();
+};
+
+/* ---------- GitHub-Schlüssel ---------- */
+function openKey() { $('ktoken').value = ''; $('kerr').textContent = ''; if (!$('kdlg').open) $('kdlg').showModal(); }
+$('kcancel').onclick = () => $('kdlg').close();
+$('kform').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const t = $('ktoken').value.trim(); if (!t) return;
+  $('ksave').disabled = true; $('ksave').textContent = 'Prüfe …'; $('kerr').textContent = '';
+  try { await ghGet(t); D.gh = t; $('kdlg').close(); changed(); }
+  catch (err) { $('kerr').textContent = err.message; }
+  $('ksave').disabled = false; $('ksave').textContent = 'Schlüssel prüfen und speichern';
+});
+
+/* ---------- Prompt ---------- */
 $('promptbtn').onclick = () => { $('ptext').value = D.prompt; $('pmsg').textContent = ''; $('pdlg').showModal(); };
 $('pclose').onclick = () => $('pdlg').close();
 $('pcopy').onclick = async () => {
@@ -185,38 +464,35 @@ $('pcopy').onclick = async () => {
   catch (e) { $('ptext').select(); document.execCommand('copy'); }
   $('pmsg').textContent = 'Kopiert. Jetzt im anderen Projekt einfügen.';
 };
-$('out').onclick = () => { try { localStorage.removeItem('hub.key'); } catch (e) {} location.reload(); };
 
+/* ---------- Anmelden ---------- */
 async function anmelden(ev) {
   if (ev) ev.preventDefault();
   if ($('go').disabled) return;
-  $('err').textContent = ''; $('go').disabled = true; $('go').textContent = 'Prüfe …';
-  let schritt = 'laden';
+  $('err').textContent = ''; $('go').disabled = true;
   try {
     if (!window.crypto || !crypto.subtle) throw new Error('Dieser Browser kann nicht entschlüsseln. Bitte Chrome, Edge, Firefox oder Safari in aktueller Version nehmen.');
     $('go').textContent = 'Lade Liste …';
     const e = await loadEnc();
-    schritt = 'passwort';
     $('go').textContent = 'Prüfe Passwort …';
     const key = await mitZeit(keyFromPw($('pw').value, e), 20000, 'Passwortprüfung dauert zu lange');
-    $('go').textContent = 'Entschlüssle …';
     const data = await mitZeit(entschluesseln(key, e), 15000, 'Entschlüsseln dauert zu lange');
+    KEY = key;
     if ($('keep').checked) {
       const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
-      try { localStorage.setItem('hub.key', JSON.stringify({ salt: e.salt, k: btoa(String.fromCharCode(...raw)) })); } catch (err) {}
+      try { localStorage.setItem('hub.key', JSON.stringify({ salt: e.salt, k: tob64(raw) })); } catch (err) {}
     }
     show(data);
   } catch (err) {
     console.error(err);
-    const msg = err && err.message ? err.message : '';
-    $('err').textContent = (err && err.name === 'OperationError') ? 'Passwort stimmt nicht.' : (msg || 'Unbekannter Fehler');
+    $('err').textContent = (err && err.name === 'OperationError') ? 'Passwort stimmt nicht.' : ((err && err.message) || 'Unbekannter Fehler');
   }
   $('go').disabled = false; $('go').textContent = 'Öffnen';
 }
 $('go').addEventListener('click', anmelden);
 $('lf').addEventListener('submit', anmelden);
 $('pw').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') anmelden(ev); });
-$('ver').textContent = 'Version 6 · bereit';
+$('ver').textContent = 'Version 7 · bereit';
 
 (async () => {
   let saved = null;
@@ -225,8 +501,9 @@ $('ver').textContent = 'Version 6 · bereit';
   try {
     const e = await loadEnc();
     if (saved.salt !== e.salt) throw new Error('neu');
-    const key = await crypto.subtle.importKey('raw', b64(saved.k), 'AES-GCM', false, ['decrypt']);
-    show(await entschluesseln(key, e));
+    const key = await crypto.subtle.importKey('raw', b64(saved.k), 'AES-GCM', false, ['encrypt', 'decrypt']);
+    const data = await entschluesseln(key, e);
+    KEY = key; show(data);
   } catch (err) {
     try { localStorage.removeItem('hub.key'); } catch (e2) {}
   }
