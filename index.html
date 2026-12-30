@@ -134,7 +134,7 @@ dialog a{color:var(--acc);font-weight:600}
     <button class="btn pri" type="button" id="go">Öffnen</button>
     <div class="err" id="err" role="alert"></div>
     <noscript><div class="err">JavaScript ist in diesem Browser für diese Seite ausgeschaltet. Bitte erlauben (Schloss-Symbol links neben der Adresse → Website-Einstellungen → JavaScript → Zulassen).</div></noscript>
-    <div class="ds" id="ver" style="text-align:right">Version 14 · startet …</div>
+    <div class="ds" id="ver" style="text-align:right">Version 15 · startet …</div>
   </form>
 </div>
 <script>
@@ -333,6 +333,8 @@ const TYPES = [
   { id: 'doku', name: 'Konzepte & Anleitungen', ic: '📄', c: '#7c5cd6' },
   { id: 'design', name: 'Entwürfe & Design', ic: '🎨', c: '#d6458b' },
   { id: 'web', name: 'Webseiten & Shops', ic: '🌐', c: '#1f9d55' },
+  { id: 'social', name: 'Social Media', ic: '📱', c: '#e0457b' },
+  { id: 'home', name: 'Smart Home', ic: '🏠', c: '#0f9bbe' },
   { id: 'code', name: 'Code', ic: '💻', c: '#6b7280' }
 ];
 function typeOf(i) {
@@ -351,7 +353,7 @@ function byWords(n) {
   if (/konzept|anleitung|fahrplan|strategie|übergabe|uebergabe|anmeldung|recherche|plan\b|handbuch|bewerbung|reklamation|doku|optimierung|projektstand|neu aufstellen/.test(n)) return 'doku';
   return '';
 }
-const USE = ['tool', 'bericht', 'doku', 'design', 'web'];
+const USE = ['tool', 'bericht', 'doku', 'design', 'web', 'social', 'home'];
 const tdef = (id) => TYPES.find((t) => t.id === id) || TYPES[0];
 let tiles = true;
 try { tiles = localStorage.getItem('hub.view') !== 'liste'; } catch (e) {}
@@ -369,6 +371,8 @@ function preview(i, u) {
 }
 let types = [];
 try { types = JSON.parse(localStorage.getItem('hub.types') || '[]'); } catch (e) {}
+// Früher gespeichertes „Nur Nutzbares“ um die neuen Typen ergänzen
+if (['tool', 'bericht', 'doku', 'design', 'web'].every((x) => types.includes(x)) && !types.includes('code')) types = USE.slice();
 let shown = [];
 function render() {
   D.folders.sort(sortO);
@@ -679,7 +683,7 @@ async function anmelden(ev) {
 $('go').addEventListener('click', anmelden);
 $('lf').addEventListener('submit', anmelden);
 $('pw').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') anmelden(ev); });
-$('ver').textContent = 'Version 14 · bereit';
+$('ver').textContent = 'Version 15 · bereit';
 
 (async () => {
   let saved = null;

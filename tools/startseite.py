@@ -11,13 +11,15 @@ Aufrufe:
       Schreibt data.json neu verschlüsselt zurück und meldet, was hinzukam.
   python3 startseite.py verschluesseln <klartext.json> <data.json> <passwort>
 """
-import base64, datetime, hashlib, json, os, sys, zlib
+import base64, datetime, hashlib, json, os, re, sys, zlib
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
 
 ITER = 310000
 SALT = hashlib.sha256(b"bermaro.github.io startseite v1").digest()[:16]
+# Neue Projekte zu diesen Themen erscheinen zusätzlich in diesen Ordnern
+THEMEN = {"social": r"social.?media|instagram|facebook|tiktok", "smarthome": r"smart.?(home|life)|mein zuhause|tuya|pawbby"}
 b = lambda x: base64.b64encode(x).decode()
 
 
@@ -68,6 +70,9 @@ def main():
             order = max([i.get("order", 0) for i in items if i.get("folder") == folder] + [0]) + 10
             it = {"id": c.get("id") or "n" + os.urandom(4).hex(), "name": c["name"].strip(), "url": c.get("url", ""), "desc": c.get("desc", ""),
                   "folder": folder, "fav": False, "order": order, "added": heute}
+            text = it["name"] + " " + it["desc"]
+            also = [f for f, muster in THEMEN.items() if f in folders and f != folder and re.search(muster, text, re.I)]
+            if also: it["also"] = also
             items.append(it); ids.add(it["id"]); names.add(n)
             if u: urls.add(u)
             neu_liste.append(it)
